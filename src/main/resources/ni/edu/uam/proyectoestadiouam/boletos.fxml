@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<AnchorPane prefHeight="650.0" prefWidth="1000.0"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ni.edu.uam.proyectoestadiouam.controller.BoletoController">
+
+    <children>
+
+        <Label layoutX="25.0" layoutY="20.0" text="Gestión de Venta de Boletos">
+            <font>
+                <Font name="System Bold" size="25.0" />
+            </font>
+        </Label>
+        <Label layoutX="26.0" layoutY="58.0" text="Estadio de Béisbol UAM" />
+
+        <Separator layoutX="25.0" layoutY="85.0" prefWidth="950.0" />
+
+        <Label layoutX="25.0" layoutY="110.0" text="Partido:" />
+        <ComboBox fx:id="cmbPartido" layoutX="90.0" layoutY="106.0" prefHeight="26.0" prefWidth="400.0" promptText="Seleccione un partido" />
+        <Button fx:id="btnCargarPartidos" layoutX="510.0" layoutY="106.0" mnemonicParsing="false" onAction="#cargarPartidos" prefHeight="26.0" prefWidth="150.0" text="Cargar partidos" />
+        <Button fx:id="btnConsultarBoletos" layoutX="680.0" layoutY="106.0" mnemonicParsing="false" onAction="#consultarBoletos" prefHeight="26.0" prefWidth="165.0" text="Consultar boletos" />
+        <Label layoutX="25.0" layoutY="158.0" text="Cantidad:" />
+        <TextField fx:id="txtCantidad" layoutX="90.0" layoutY="154.0" prefHeight="26.0" prefWidth="100.0" text="1" />
+        <Button fx:id="btnVender" layoutX="210.0" layoutY="154.0" mnemonicParsing="false" onAction="#venderBoletos" prefHeight="26.0" prefWidth="150.0" text="Registrar venta" />
+        <Separator layoutX="25.0" layoutY="200.0" prefWidth="950.0" />
+
+        <Label layoutX="25.0" layoutY="220.0" text="Resumen del partido">
+            <font>
+                <Font name="System Bold" size="16.0" />
+            </font>
+        </Label>
+        <Label fx:id="lblVendidos" layoutX="25.0" layoutY="255.0" prefWidth="175.0" text="Vendidos: 0" />
+        <Label fx:id="lblDisponibles" layoutX="245.0" layoutY="255.0" prefWidth="175.0" text="Disponibles: 0" />
+        <Label fx:id="lblAsistencias" layoutX="465.0" layoutY="255.0" prefWidth="175.0" text="Asistencias: 0" />
+        <Label fx:id="lblRecaudacion" layoutX="685.0" layoutY="255.0" prefWidth="250.0" text="Recaudación: C$ 0.00" />
+        <Separator layoutX="25.0" layoutY="290.0"
+                   prefWidth="950.0" />
+        <Label layoutX="25.0" layoutY="310.0" text="Boletos registrados">
+            <font><Font name="System Bold" size="16.0" /></font>
+        </Label>
+        <TableView fx:id="tblBoletos"
+                   layoutX="25.0" layoutY="345.0"
+                   prefHeight="235.0" prefWidth="950.0">
+            <columns>
+                <TableColumn fx:id="colCodigo" prefWidth="255.0" text="Código del boleto" />
+                <TableColumn fx:id="colPrecio" prefWidth="160.0" text="Precio" />
+                <TableColumn fx:id="colFechaVenta" prefWidth="275.0" text="Fecha de venta" />
+                <TableColumn fx:id="colEstado" prefWidth="255.0" text="Estado" />
+            </columns>
+        </TableView>
+        <Separator layoutX="25.0" layoutY="600.0" prefWidth="950.0" />
+        <Label fx:id="lblEstado" layoutX="25.0" layoutY="615.0" prefWidth="950.0" text="Seleccione Cargar partidos" />
+    </children>
+
+</AnchorPane>

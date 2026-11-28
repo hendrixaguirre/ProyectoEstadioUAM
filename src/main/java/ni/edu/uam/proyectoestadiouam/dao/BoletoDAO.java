@@ -10,7 +10,6 @@ import ni.edu.uam.proyectoestadiouam.model.Partido;
 import ni.edu.uam.proyectoestadiouam.model.ResumenPartido;
 import ni.edu.uam.proyectoestadiouam.model.Usuario;
 import ni.edu.uam.proyectoestadiouam.model.Venta;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;

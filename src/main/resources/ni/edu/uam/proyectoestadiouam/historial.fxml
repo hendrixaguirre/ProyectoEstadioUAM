@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<AnchorPane prefHeight="600.0" prefWidth="980.0" style="-fx-background-color: #edf3f1;"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ni.edu.uam.proyectoestadiouam.controller.HistorialController">
+    <children>
+        <Label layoutX="0.0" layoutY="0.0" prefWidth="980.0" prefHeight="65.0"
+               text="    ESTADIO UAM  |  Historial de ventas" style="-fx-background-color: #174c48; -fx-text-fill: white;"
+               AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+            <font><Font name="System Bold" size="22.0" /></font>
+        </Label>
+        <Label fx:id="lblUsuario" layoutX="25.0" layoutY="78.0" text="Usuario" />
+        <Button layoutX="835.0" layoutY="76.0" prefWidth="120.0" text="Cerrar sesión" onAction="#cerrarSesion"
+                AnchorPane.rightAnchor="25.0" />
+        <Label layoutX="25.0" layoutY="116.0" text="Desde" />
+        <DatePicker fx:id="dpDesde" layoutX="25.0" layoutY="138.0" prefWidth="145.0" editable="false" />
+        <Label layoutX="185.0" layoutY="116.0" text="Hasta" />
+        <DatePicker fx:id="dpHasta" layoutX="185.0" layoutY="138.0" prefWidth="145.0" editable="false" />
+        <Label layoutX="345.0" layoutY="116.0" text="Partido" />
+        <ComboBox fx:id="cmbPartido" layoutX="345.0" layoutY="138.0" prefWidth="340.0"
+                  promptText="Todos los partidos" />
+        <Button layoutX="700.0" layoutY="138.0" prefWidth="110.0" text="Buscar" onAction="#buscarVentas"
+                style="-fx-background-color: #174c48; -fx-text-fill: white;" />
+        <Button layoutX="825.0" layoutY="138.0" prefWidth="130.0" text="Limpiar filtros" onAction="#limpiarFiltros" />
+        <TableView fx:id="tblVentas" layoutX="25.0" layoutY="190.0" prefWidth="930.0" prefHeight="315.0"
+                   AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.bottomAnchor="95.0">
+            <columns>
+                <TableColumn fx:id="colId" prefWidth="65.0" text="ID" />
+                <TableColumn fx:id="colFecha" prefWidth="155.0" text="Fecha de venta" sortable="false" />
+                <TableColumn fx:id="colPartido" prefWidth="250.0" text="Partido" />
+                <TableColumn fx:id="colVendedor" prefWidth="215.0" text="Vendedor" />
+                <TableColumn fx:id="colCantidad" prefWidth="95.0" text="Boletos" />
+                <TableColumn fx:id="colTotal" prefWidth="145.0" text="Total" />
+            </columns>
+        </TableView>
+        <HBox layoutX="25.0" layoutY="520.0" spacing="12.0" alignment="CENTER_LEFT" AnchorPane.bottomAnchor="52.0">
+            <children>
+                <Label text="Ventas:" /><Label fx:id="lblTotalVentas" text="0" />
+                <Label text="   Boletos:" /><Label fx:id="lblTotalBoletos" text="0" />
+                <Label text="   Recaudación:" /><Label fx:id="lblRecaudacion" text="C$ 0.00" style="-fx-font-weight: bold;" />
+            </children>
+        </HBox>
+        <Label fx:id="lblMensaje" layoutX="25.0" layoutY="565.0" prefWidth="930.0"
+               wrapText="true" style="-fx-text-fill: #333333;"
+               AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.bottomAnchor="15.0" />
+    </children>
+</AnchorPane>

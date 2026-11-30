@@ -1,0 +1,90 @@
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.8-6f896111  -->
+<jasperReport name="reporte_ventas" language="java" pageWidth="842" pageHeight="595" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="782" leftMargin="30" rightMargin="30" topMargin="25" bottomMargin="25" uuid="d5438e6a-0792-4bc5-a935-2d3132416c3b">
+	<property name="net.sf.jasperreports.export.pdf.force.linebreak.policy" value="true"/>
+	<style name="Title" forecolor="#17324D" fontName="SansSerif" fontSize="19.0" bold="true"/>
+	<style name="Header" mode="Opaque" forecolor="#FFFFFF" backcolor="#17324D" fontName="SansSerif" fontSize="10.0" bold="true"/>
+	<style name="Detail" forecolor="#243746" fontName="SansSerif" fontSize="9.0"/>
+	<field name="codigo" class="java.lang.String"/>
+	<field name="partido" class="java.lang.String"/>
+	<field name="fechaVenta" class="java.time.LocalDateTime"/>
+	<field name="precio" class="java.math.BigDecimal"/>
+	<variable name="totalRecaudacion" calculation="Sum" class="java.math.BigDecimal">
+		<expression><![CDATA[$F{precio}]]></expression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
+	</variable>
+	<title height="54">
+		<element kind="staticText" uuid="90d7cd15-a76a-4b46-be20-d5260a82811b" x="0" y="0" width="782" height="28" fontSize="19.0" bold="true">
+			<text><![CDATA[Reporte de ventas y recaudación]]></text>
+		</element>
+		<element kind="staticText" uuid="84f96aa0-44ff-4852-bb3b-14e7197b7521" x="0" y="32" width="782" height="18" forecolor="#52677A" fontSize="10.0">
+			<text><![CDATA[Boletos vendidos por partido y fecha de venta]]></text>
+		</element>
+	</title>
+	<columnHeader height="25">
+		<element kind="staticText" uuid="fc44fe95-5e9b-4efd-9fba-801b8465cb7b" x="0" y="0" width="115" height="25" vTextAlign="Middle" style="Header">
+			<paragraph leftIndent="6"/>
+			<text><![CDATA[Código]]></text>
+		</element>
+		<element kind="staticText" uuid="8388a49d-1322-4d5f-b1bc-e01136289ef7" x="115" y="0" width="270" height="25" vTextAlign="Middle" style="Header">
+			<paragraph leftIndent="6"/>
+			<text><![CDATA[Partido]]></text>
+		</element>
+		<element kind="staticText" uuid="92235513-a00c-4a32-bdb3-2cdccd771cdf" x="385" y="0" width="250" height="25" vTextAlign="Middle" style="Header">
+			<paragraph leftIndent="6"/>
+			<text><![CDATA[Fecha de venta]]></text>
+		</element>
+		<element kind="staticText" uuid="923820f0-9166-41a2-acc3-8e09f1712c42" x="635" y="0" width="147" height="25" hTextAlign="Right" vTextAlign="Middle" style="Header">
+			<paragraph rightIndent="8"/>
+			<text><![CDATA[Precio]]></text>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="23">
+			<element kind="textField" uuid="c094d2af-3934-4dca-b3f2-3f0cfaedf943" x="0" y="0" width="115" height="23" blankWhenNull="true" vTextAlign="Middle" style="Detail">
+				<paragraph leftIndent="6"/>
+				<expression><![CDATA[$F{codigo}]]></expression>
+			</element>
+			<element kind="textField" uuid="2f1b141b-e2dd-4df2-8202-18a64a65d39a" x="115" y="0" width="270" height="23" blankWhenNull="true" vTextAlign="Middle" style="Detail">
+				<paragraph leftIndent="6"/>
+				<expression><![CDATA[$F{partido}]]></expression>
+			</element>
+			<element kind="textField" uuid="6128058b-d9f9-428a-b1cd-8256344103f5" x="385" y="0" width="250" height="23" blankWhenNull="true" vTextAlign="Middle" style="Detail">
+				<paragraph leftIndent="6"/>
+				<expression><![CDATA[$F{fechaVenta} == null ? "" : $F{fechaVenta}.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))]]></expression>
+			</element>
+			<element kind="textField" uuid="ba650015-a3d9-46ad-ba1e-d62ed3dc12e4" x="635" y="0" width="147" height="23" pattern="#,##0.00" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle" style="Detail">
+				<paragraph rightIndent="8"/>
+				<expression><![CDATA[$F{precio}]]></expression>
+			</element>
+			<element kind="line" uuid="b97ea3a9-dbd6-4080-8904-d9cae75cb877" x="0" y="22" width="782" height="1" forecolor="#DCE4EB"/>
+		</band>
+	</detail>
+	<pageFooter height="20">
+		<element kind="textField" uuid="1848c053-8f34-4ee4-8f9d-7bcdd3a69cda" x="0" y="2" width="782" height="16" forecolor="#52677A" fontSize="8.0" hTextAlign="Right">
+			<expression><![CDATA["Página " + $V{PAGE_NUMBER}]]></expression>
+		</element>
+	</pageFooter>
+	<summary height="72">
+		<element kind="line" uuid="9b13b45f-83d5-4b7e-97be-6a72becd8b9e" x="0" y="0" width="782" height="1" forecolor="#17324D"/>
+		<element kind="staticText" uuid="58fa16d3-f1a0-410b-961a-3deb699005dd" x="390" y="8" width="392" height="18" forecolor="#17324D" fontSize="12.0" bold="true" hTextAlign="Right">
+			<text><![CDATA[Resumen de ventas]]></text>
+		</element>
+		<element kind="staticText" uuid="30301aa9-4ad5-4fb8-ab5f-cec08993db4f" x="420" y="31" width="180" height="20" forecolor="#243746" fontSize="10.0" bold="true" vTextAlign="Middle">
+			<text><![CDATA[Boletos vendidos:]]></text>
+		</element>
+		<element kind="textField" uuid="191a41ee-f72b-43b1-8997-8aeac06865b6" x="600" y="31" width="182" height="20" forecolor="#243746" fontSize="10.0" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA[String.valueOf($V{REPORT_COUNT})]]></expression>
+		</element>
+		<element kind="staticText" uuid="a8f26a3d-709b-4e3e-98d0-f098c437949f" x="420" y="52" width="180" height="20" forecolor="#243746" fontSize="10.0" bold="true" vTextAlign="Middle">
+			<text><![CDATA[Total recaudado (C$):]]></text>
+		</element>
+		<element kind="textField" uuid="8991a859-4897-41f9-8fe1-7cab48fa0a26" x="600" y="52" width="182" height="20" forecolor="#243746" fontSize="10.0" pattern="#,##0.00" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA[$V{totalRecaudacion}]]></expression>
+		</element>
+	</summary>
+	<noData height="35">
+		<element kind="staticText" uuid="63e43f1d-f96f-4f16-9b0d-379210592101" x="0" y="5" width="782" height="24" forecolor="#52677A" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[No hay ventas que coincidan con los filtros seleccionados.]]></text>
+		</element>
+	</noData>
+</jasperReport>

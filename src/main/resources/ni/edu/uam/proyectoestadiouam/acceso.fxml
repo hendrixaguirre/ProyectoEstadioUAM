@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ni.edu.uam.proyectoestadiouam.controller.AccesoController"
+            stylesheets="@estadio.css"
+            prefWidth="1040"
+            prefHeight="680">
+
+    <!-- ENCABEZADO ORIGINAL -->
+    <top>
+        <VBox spacing="3" styleClass="encabezado">
+            <Label text="Estadio de béisbol UAM"
+                   styleClass="titulo"/>
+            <Label text="Gestión de boletos y control de acceso"
+                   styleClass="subtitulo"/>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="10" styleClass="contenido">
+
+            <!-- PARTIDO ACTIVO -->
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Label text="Partido activo"
+                       styleClass="etiqueta"/>
+
+                <ComboBox fx:id="selectorPartido"
+                          promptText="Selecciona un partido"
+                          prefWidth="445"/>
+            </HBox>
+
+            <!-- MÉTRICAS ORIGINALES -->
+            <HBox spacing="12">
+
+                <VBox spacing="3" prefWidth="222"
+                      maxWidth="Infinity"
+                      HBox.hgrow="ALWAYS"
+                      styleClass="metrica">
+                    <Label text="Boletos vendidos"
+                           styleClass="metrica-titulo"/>
+                    <Label fx:id="vendidosLabel"
+                           text="0"
+                           styleClass="metrica-valor"/>
+                </VBox>
+
+                <VBox spacing="3" prefWidth="222"
+                      maxWidth="Infinity"
+                      HBox.hgrow="ALWAYS"
+                      styleClass="metrica">
+                    <Label text="Espacios disponibles"
+                           styleClass="metrica-titulo"/>
+                    <Label fx:id="disponiblesLabel"
+                           text="0"
+                           styleClass="metrica-valor"/>
+                </VBox>
+
+                <VBox spacing="3" prefWidth="222"
+                      maxWidth="Infinity"
+                      HBox.hgrow="ALWAYS"
+                      styleClass="metrica">
+                    <Label text="Asistencia"
+                           styleClass="metrica-titulo"/>
+                    <Label fx:id="asistenciaLabel"
+                           text="0"
+                           styleClass="metrica-valor"/>
+                </VBox>
+
+                <VBox spacing="3" prefWidth="222"
+                      maxWidth="Infinity"
+                      HBox.hgrow="ALWAYS"
+                      styleClass="metrica">
+                    <Label text="Recaudación"
+                           styleClass="metrica-titulo"/>
+                    <Label fx:id="recaudacionLabel"
+                           text="C$ 0.00"
+                           styleClass="metrica-valor"/>
+                </VBox>
+
+            </HBox>
+
+            <!-- CONTENIDO DE ACCESO ORIGINAL -->
+            <HBox spacing="14" styleClass="panel-tab"
+                  VBox.vgrow="ALWAYS">
+
+                <!-- VALIDAR ENTRADA -->
+                <VBox spacing="10"
+                      prefWidth="330"
+                      minWidth="330"
+                      styleClass="panel">
+
+                    <Label text="Validar entrada"
+                           styleClass="titulo-panel"/>
+
+                    <VBox spacing="4">
+                        <Label text="Código del boleto"
+                               styleClass="etiqueta"/>
+
+                        <TextField fx:id="codigoField"
+                                   promptText="Pega o escribe el código"
+                                   onAction="#validarAcceso"
+                                   styleClass="campo-codigo"/>
+                    </VBox>
+
+                    <Button fx:id="validarButton"
+                            text="Validar boleto"
+                            onAction="#validarAcceso"
+                            maxWidth="Infinity"
+                            styleClass="boton-principal"/>
+
+                    <Label fx:id="accesoMensaje"
+                           wrapText="true"
+                           maxWidth="Infinity"
+                           styleClass="mensaje,estado-acceso"/>
+
+                </VBox>
+
+                <!-- INGRESOS REGISTRADOS -->
+                <VBox spacing="10"
+                      HBox.hgrow="ALWAYS"
+                      styleClass="panel">
+
+                    <Label text="Ingresos registrados"
+                           styleClass="titulo-panel"/>
+
+                    <TableView fx:id="tablaIngresos"
+                               VBox.vgrow="ALWAYS">
+
+                        <placeholder>
+                            <Label text="Aún no se han registrado ingresos."/>
+                        </placeholder>
+
+                        <columns>
+
+                            <TableColumn fx:id="ingresoCodigoCol"
+                                         text="Código del boleto"
+                                         prefWidth="220"
+                                         minWidth="135"/>
+
+                            <TableColumn fx:id="ingresoHoraCol"
+                                         text="Fecha y hora de ingreso"
+                                         prefWidth="230"
+                                         minWidth="160"
+                                         sortable="false"/>
+
+                        </columns>
+
+                    </TableView>
+
+                </VBox>
+
+            </HBox>
+
+        </VBox>
+    </center>
+
+</BorderPane>

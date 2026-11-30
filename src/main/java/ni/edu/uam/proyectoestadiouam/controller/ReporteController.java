@@ -22,6 +22,10 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import ni.edu.uam.proyectoestadiouam.seguridad.Sesion;
 
 public class ReporteController {
     @FXML private ComboBox<ReporteDAO.PartidoOpcion> selectorPartido;
@@ -110,4 +114,8 @@ public class ReporteController {
         mensajeReporte.getStyleClass().removeAll("mensaje-exito", "mensaje-error", "mensaje-info");
         mensajeReporte.getStyleClass().add(estilo);
     }
+
+    @FXML private void volver(){navegar("/ni/edu/uam/proyectoestadiouam/estadisticas.fxml","Estadio UAM - Estadísticas");}
+    @FXML private void cerrarSesion(){Sesion.cerrarSesion();navegar("/ni/edu/uam/proyectoestadiouam/login.fxml","Estadio UAM - Inicio de sesión");}
+    private void navegar(String recurso,String titulo){try{Stage stage=(Stage)mensajeReporte.getScene().getWindow();stage.setScene(new Scene(FXMLLoader.load(getClass().getResource(recurso))));stage.setTitle(titulo);}catch(Exception error){mostrarMensaje("No se pudo abrir la pantalla solicitada.","mensaje-error");}}
 }

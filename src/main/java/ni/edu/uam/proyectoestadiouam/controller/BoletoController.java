@@ -6,6 +6,11 @@ import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import ni.edu.uam.proyectoestadiouam.seguridad.Sesion;
+import java.io.IOException;
 import javafx.util.StringConverter;
 import ni.edu.uam.proyectoestadiouam.dao.BoletoDAO;
 import ni.edu.uam.proyectoestadiouam.model.Boleto;
@@ -104,6 +109,18 @@ public class BoletoController {
 
     public void setUsuarioActual(Usuario usuario) {
         this.usuarioActual = usuario;
+    }
+
+    @FXML private void abrirHistorial() { navegar("/ni/edu/uam/proyectoestadiouam/historial.fxml", "Estadio UAM - Historial"); }
+    @FXML private void cerrarSesion() { Sesion.cerrarSesion(); navegar("/ni/edu/uam/proyectoestadiouam/login.fxml", "Estadio UAM - Inicio de sesión"); }
+    private void navegar(String recurso, String titulo) {
+        try {
+            Stage stage = (Stage) tblBoletos.getScene().getWindow();
+            stage.setScene(new Scene(FXMLLoader.load(getClass().getResource(recurso))));
+            stage.setTitle(titulo);
+        } catch (IOException error) {
+            lblEstado.setText("No se pudo abrir la pantalla solicitada.");
+        }
     }
 
     @FXML

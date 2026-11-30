@@ -196,10 +196,10 @@ Abrir la carpeta del proyecto desde IntelliJ IDEA y cargar las dependencias esta
 Crear una base de datos en PostgreSQL:
 
 ```sql
-CREATE DATABASE bd_estadio;
+CREATE DATABASE bd_estadio_uam;
 ```
 
-Posteriormente, ejecutar el script SQL correspondiente a la estructura de la base de datos del sistema.
+Conéctate a `bd_estadio_uam` con el usuario administrador y ejecuta `database/esquema.sql`. El script crea las tablas de usuarios, partidos, ventas y boletos.
 
 ### 4. Configurar las variables de entorno
 
@@ -207,7 +207,7 @@ Establecer las siguientes variables en la configuración de ejecución de Intell
 
 | Variable | Valor |
 | :--- | :--- |
-| `DB_URL` | `jdbc:postgresql://localhost:5432/bd_estadio` |
+| `DB_URL` | `jdbc:postgresql://localhost:5432/bd_estadio_uam` |
 | `DB_USER` | Usuario de PostgreSQL |
 | `DB_PASSWORD` | Contraseña de PostgreSQL |
 | `DEMO_ADMIN_PASSWORD` | Contraseña inicial del administrador |

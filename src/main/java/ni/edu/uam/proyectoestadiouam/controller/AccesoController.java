@@ -16,6 +16,10 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import ni.edu.uam.proyectoestadiouam.seguridad.Sesion;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -147,5 +151,16 @@ public class AccesoController {
         accesoMensaje.setText(mensaje);
         accesoMensaje.getStyleClass().removeAll("mensaje-exito", "mensaje-error", "mensaje-info");
         accesoMensaje.getStyleClass().add(estilo);
+    }
+
+    @FXML private void cerrarSesion() {
+        Sesion.cerrarSesion();
+        try {
+            Stage stage=(Stage)tablaIngresos.getScene().getWindow();
+            stage.setScene(new Scene(FXMLLoader.load(getClass().getResource("/ni/edu/uam/proyectoestadiouam/login.fxml"))));
+            stage.setTitle("Estadio UAM - Inicio de sesión");
+        } catch (Exception error) {
+            mostrarMensaje("No se pudo volver al inicio de sesión.","mensaje-error");
+        }
     }
 }

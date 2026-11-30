@@ -12,12 +12,15 @@
 
     <!-- ENCABEZADO ORIGINAL -->
     <top>
-        <VBox spacing="3" styleClass="encabezado">
+        <HBox spacing="12" alignment="CENTER_LEFT" styleClass="encabezado">
+          <VBox spacing="3" HBox.hgrow="ALWAYS">
             <Label text="Estadio de béisbol UAM"
                    styleClass="titulo"/>
             <Label text="Gestión de boletos y control de acceso"
                    styleClass="subtitulo"/>
-        </VBox>
+          </VBox>
+          <Button text="Cerrar sesión" onAction="#cerrarSesion"/>
+        </HBox>
     </top>
 
     <center>

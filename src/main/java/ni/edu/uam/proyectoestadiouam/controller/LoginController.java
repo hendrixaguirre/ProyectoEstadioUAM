@@ -8,6 +8,7 @@ import javafx.scene.control.*;
 import javafx.stage.Stage;
 import ni.edu.uam.proyectoestadiouam.dao.UsuarioDAO;
 import ni.edu.uam.proyectoestadiouam.model.Usuario;
+import ni.edu.uam.proyectoestadiouam.controller.BoletoController;
 import ni.edu.uam.proyectoestadiouam.seguridad.Sesion;
 import java.net.URL;
 import java.io.IOException;
@@ -82,7 +83,11 @@ public class LoginController {
             return;
         }
 
-        Parent root = FXMLLoader.load(vista);
+        FXMLLoader cargador = new FXMLLoader(vista);
+        Parent root = cargador.load();
+        if (cargador.getController() instanceof BoletoController boletoController) {
+            boletoController.setUsuarioActual(Sesion.getUsuarioActual());
+        }
         stage.setScene(new Scene(root));
         stage.setTitle(titulo);
         stage.sizeToScene();

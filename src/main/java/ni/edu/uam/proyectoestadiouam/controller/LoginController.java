@@ -55,14 +55,12 @@ public class LoginController {
         String titulo;
         switch (rol) {
             case "ADMIN":
-                // Agregar la ubicación del FXML de administración.
-                ubicacionFXML = "/ni/edu/uam/proyectoestadiouam/historial.fxml";
+                ubicacionFXML = "/ni/edu/uam/proyectoestadiouam/partidos.fxml";
                 titulo = "Estadio UAM - Administración";
                 break;
 
             case "VENTA":
-                // Agregar la ubicación del FXML de ventas.
-                ubicacionFXML = "/ni/edu/uam/proyectoestadiouam/historial.fxml";
+                ubicacionFXML = "/ni/edu/uam/proyectoestadiouam/boletos.fxml";
                 titulo = "Estadio UAM - Ventas";
                 break;
 

@@ -3,6 +3,9 @@
     <persistence-unit name="EstadioPU" transaction-type="RESOURCE_LOCAL">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
         <class>ni.edu.uam.proyectoestadiouam.model.Usuario</class>
+        <class>ni.edu.uam.proyectoestadiouam.model.Partido</class>
+        <class>ni.edu.uam.proyectoestadiouam.model.Boleto</class>
+        <class>ni.edu.uam.proyectoestadiouam.model.Venta</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>

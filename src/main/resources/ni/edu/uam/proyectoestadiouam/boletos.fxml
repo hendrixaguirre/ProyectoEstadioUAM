@@ -29,6 +29,7 @@
         <Label layoutX="25.0" layoutY="158.0" text="Cantidad:" />
         <TextField fx:id="txtCantidad" layoutX="90.0" layoutY="154.0" prefHeight="26.0" prefWidth="100.0" text="1" />
         <Button fx:id="btnVender" layoutX="210.0" layoutY="154.0" mnemonicParsing="false" onAction="#venderBoletos" prefHeight="26.0" prefWidth="150.0" text="Registrar venta" />
+        <Button layoutX="380.0" layoutY="154.0" mnemonicParsing="false" onAction="#exportarBoleto" prefHeight="26.0" prefWidth="170.0" text="Exportar boleto PDF" />
         <Separator layoutX="25.0" layoutY="200.0" prefWidth="950.0" />
 
         <Label layoutX="25.0" layoutY="220.0" text="Resumen del partido">

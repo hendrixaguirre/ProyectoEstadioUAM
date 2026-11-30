@@ -17,9 +17,12 @@ import ni.edu.uam.proyectoestadiouam.model.Boleto;
 import ni.edu.uam.proyectoestadiouam.model.Partido;
 import ni.edu.uam.proyectoestadiouam.model.ResumenPartido;
 import ni.edu.uam.proyectoestadiouam.model.Usuario;
+import ni.edu.uam.proyectoestadiouam.reportes.PDFService;
 
 import java.time.LocalDateTime;
+import java.io.File;
 import java.util.List;
+import javafx.stage.FileChooser;
 
 public class BoletoController {
 
@@ -69,6 +72,7 @@ public class BoletoController {
     private Label lblRecaudacion;
 
     private final BoletoDAO boletoDAO = new BoletoDAO();
+    private final PDFService pdfService = new PDFService();
 
     private Usuario usuarioActual;
 
@@ -300,6 +304,33 @@ public class BoletoController {
         Thread hilo = new Thread(task);
         hilo.setDaemon(true);
         hilo.start();
+    }
+
+    @FXML
+    private void exportarBoleto() {
+        Boleto boleto = tblBoletos.getSelectionModel().getSelectedItem();
+        if (boleto == null) {
+            mostrarAlerta("Seleccione un boleto de la tabla para generar su PDF.");
+            return;
+        }
+
+        FileChooser selector = new FileChooser();
+        selector.setTitle("Guardar boleto PDF");
+        selector.setInitialFileName(boleto.getCodigo() + ".pdf");
+        selector.getExtensionFilters().add(new FileChooser.ExtensionFilter("Archivo PDF", "*.pdf"));
+        File destino = selector.showSaveDialog(tblBoletos.getScene().getWindow());
+        if (destino == null) return;
+        if (!destino.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".pdf")) {
+            destino = new File(destino.getParentFile(), destino.getName() + ".pdf");
+        }
+
+        try {
+            pdfService.generarBoleto(boleto, destino);
+            lblEstado.setText("Boleto PDF generado: " + destino.getName());
+        } catch (Exception error) {
+            lblEstado.setText("No se pudo generar el boleto PDF.");
+            mostrarAlerta("Error al generar el boleto PDF: " + error.getMessage());
+        }
     }
 
     private void actualizarResumen(Long partidoId) {

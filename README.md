@@ -239,7 +239,7 @@ Una vez configurada la base de datos y cargadas las dependencias, ejecutar la cl
 | :--- | :--- |
 | **Universidad** | Universidad Americana (UAM) |
 | **Facultad** | Ingeniería y Arquitectura |
-| **Carrera** | Ingeniería en Sistemas de Información |
+| **Carrera** | Ingeniería de Sistemas |
 | **Asignatura** | Programación de Aplicaciones de Escritorio |
 | **Actividad** | Proyecto final |
 | **Año** | 2026 |

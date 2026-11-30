@@ -1,0 +1,77 @@
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.8-6f896111  -->
+<jasperReport name="reporte_asistencia" language="java" pageWidth="842" pageHeight="595" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="782" leftMargin="30" rightMargin="30" topMargin="25" bottomMargin="25" uuid="f2a8ee39-2f57-4317-a08d-6b8c4435c2a0">
+	<property name="net.sf.jasperreports.export.pdf.force.linebreak.policy" value="true"/>
+	<style name="Header" mode="Opaque" forecolor="#FFFFFF" backcolor="#17324D" fontName="SansSerif" fontSize="10.0" bold="true"/>
+	<style name="Detail" forecolor="#243746" fontName="SansSerif" fontSize="9.0"/>
+	<field name="codigo" class="java.lang.String"/>
+	<field name="partido" class="java.lang.String"/>
+	<field name="fechaVenta" class="java.time.LocalDateTime"/>
+	<field name="fechaIngreso" class="java.time.LocalDateTime"/>
+	<field name="precio" class="java.math.BigDecimal"/>
+	<title height="54">
+		<element kind="staticText" uuid="6f5ad797-3a54-4230-891e-c147ee8c46c4" x="0" y="0" width="782" height="28" forecolor="#17324D" fontSize="19.0" bold="true">
+			<text><![CDATA[Reporte de asistencia]]></text>
+		</element>
+		<element kind="staticText" uuid="07771721-679a-4400-9909-d63cb8bd7e0e" x="0" y="32" width="782" height="18" forecolor="#52677A" fontSize="10.0">
+			<text><![CDATA[Boletos con ingreso registrado al estadio]]></text>
+		</element>
+	</title>
+	<columnHeader height="25">
+		<element kind="staticText" uuid="06c68526-6f14-4f35-be85-07a3784b18ae" x="0" y="0" width="105" height="25" vTextAlign="Middle" style="Header">
+			<paragraph leftIndent="6" style="Header"/>
+			<text><![CDATA[Código]]></text>
+		</element>
+		<element kind="staticText" uuid="56d3bc7f-a5af-48a6-89fe-7436a8705849" x="105" y="0" width="250" height="25" vTextAlign="Middle" style="Header">
+			<paragraph leftIndent="6" style="Header"/>
+			<text><![CDATA[Partido]]></text>
+		</element>
+		<element kind="staticText" uuid="b08c4bae-2237-4a57-8461-60bb7aef72c2" x="355" y="0" width="210" height="25" vTextAlign="Middle" style="Header">
+			<paragraph leftIndent="6" style="Header"/>
+			<text><![CDATA[Fecha de venta]]></text>
+		</element>
+		<element kind="staticText" uuid="8eb08f4d-59ac-42ee-9ace-082e84be1cfa" x="565" y="0" width="217" height="25" vTextAlign="Middle" style="Header">
+			<paragraph leftIndent="6" style="Header"/>
+			<text><![CDATA[Fecha de ingreso]]></text>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="23">
+			<element kind="textField" uuid="41ca73dd-86f1-49a6-aa2b-2c70cd342d22" x="0" y="0" width="105" height="23" blankWhenNull="true" vTextAlign="Middle" style="Detail">
+				<paragraph leftIndent="6" style="Detail"/>
+				<expression><![CDATA[$F{codigo}]]></expression>
+			</element>
+			<element kind="textField" uuid="41ac0020-7ab2-4c85-838f-d4212c3d991c" x="105" y="0" width="250" height="23" blankWhenNull="true" vTextAlign="Middle" style="Detail">
+				<paragraph leftIndent="6" style="Detail"/>
+				<expression><![CDATA[$F{partido}]]></expression>
+			</element>
+			<element kind="textField" uuid="e380beac-9e9a-4df9-afb7-05d26df9abed" x="355" y="0" width="210" height="23" blankWhenNull="true" vTextAlign="Middle" style="Detail">
+				<paragraph leftIndent="6" style="Detail"/>
+				<expression><![CDATA[$F{fechaVenta} == null ? "" : $F{fechaVenta}.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))]]></expression>
+			</element>
+			<element kind="textField" uuid="c5bf9d2c-5a75-4f36-888d-263d7959074d" x="565" y="0" width="217" height="23" blankWhenNull="true" vTextAlign="Middle" style="Detail">
+				<paragraph leftIndent="6" style="Detail"/>
+				<expression><![CDATA[$F{fechaIngreso} == null ? "" : $F{fechaIngreso}.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))]]></expression>
+			</element>
+			<element kind="line" uuid="ae6c64ca-60d5-4206-9b77-1af98c985595" x="0" y="22" width="782" height="1" forecolor="#DCE4EB"/>
+		</band>
+	</detail>
+	<pageFooter height="20">
+		<element kind="textField" uuid="753df7bb-3492-430a-bfb0-5fa1b1bc8ddc" x="0" y="2" width="782" height="16" forecolor="#52677A" fontSize="8.0" hTextAlign="Right">
+			<expression><![CDATA["Página " + $V{PAGE_NUMBER}]]></expression>
+		</element>
+	</pageFooter>
+	<summary height="54">
+		<element kind="line" uuid="91c5f204-77bf-4f4e-a767-0632484bd930" x="0" y="0" width="782" height="1" forecolor="#17324D"/>
+		<element kind="staticText" uuid="de5c0bd1-659e-4c17-bb3f-7fc5bc5a9955" x="420" y="11" width="220" height="24" forecolor="#17324D" fontSize="12.0" bold="true" vTextAlign="Middle">
+			<text><![CDATA[Total de asistentes:]]></text>
+		</element>
+		<element kind="textField" uuid="cac001a5-f767-4449-a58c-2beeb02236d9" x="640" y="11" width="142" height="24" forecolor="#17324D" fontSize="12.0" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA[String.valueOf($V{REPORT_COUNT})]]></expression>
+		</element>
+	</summary>
+	<noData height="35">
+		<element kind="staticText" uuid="eb5c2074-c083-4fef-9971-96eea28bb66b" x="0" y="5" width="782" height="24" forecolor="#52677A" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[No hay ingresos que coincidan con los filtros seleccionados.]]></text>
+		</element>
+	</noData>
+</jasperReport>

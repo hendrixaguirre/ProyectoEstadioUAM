@@ -1,0 +1,349 @@
+
+package ni.edu.uam.proyectoestadiouam.controller;
+
+import javafx.collections.FXCollections;
+import javafx.concurrent.Task;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.util.StringConverter;
+import ni.edu.uam.proyectoestadiouam.dao.BoletoDAO;
+import ni.edu.uam.proyectoestadiouam.model.Boleto;
+import ni.edu.uam.proyectoestadiouam.model.Partido;
+import ni.edu.uam.proyectoestadiouam.model.ResumenPartido;
+import ni.edu.uam.proyectoestadiouam.model.Usuario;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+public class BoletoController {
+
+    @FXML
+    private ComboBox<Partido> cmbPartido;
+
+    @FXML
+    private TextField txtCantidad;
+
+    @FXML
+    private TableView<Boleto> tblBoletos;
+
+    @FXML
+    private TableColumn<Boleto, String> colCodigo;
+
+    @FXML
+    private TableColumn<Boleto, String> colPrecio;
+
+    @FXML
+    private TableColumn<Boleto, LocalDateTime> colFechaVenta;
+
+    @FXML
+    private TableColumn<Boleto, String> colEstado;
+
+    @FXML
+    private Button btnCargarPartidos;
+
+    @FXML
+    private Button btnConsultarBoletos;
+
+    @FXML
+    private Button btnVender;
+
+    @FXML
+    private Label lblEstado;
+
+    @FXML
+    private Label lblVendidos;
+
+    @FXML
+    private Label lblDisponibles;
+
+    @FXML
+    private Label lblAsistencias;
+
+    @FXML
+    private Label lblRecaudacion;
+
+    private final BoletoDAO boletoDAO = new BoletoDAO();
+
+    private Usuario usuarioActual;
+
+    @FXML
+    public void initialize() {
+
+        colCodigo.setCellValueFactory(
+                new PropertyValueFactory<>("codigo"));
+
+        colPrecio.setCellValueFactory(
+                new PropertyValueFactory<>("precioTexto"));
+
+        colFechaVenta.setCellValueFactory(
+                new PropertyValueFactory<>("fechaVenta"));
+
+        colEstado.setCellValueFactory(
+                new PropertyValueFactory<>("estado"));
+
+        cmbPartido.setConverter(new StringConverter<Partido>() {
+
+            @Override
+            public String toString(Partido partido) {
+                if (partido == null) {
+                    return "";
+                }
+                return partido.getEncuentro();
+            }
+
+            @Override
+            public Partido fromString(String texto) {
+                return null;
+            }
+        });
+
+        txtCantidad.setText("1");
+        lblEstado.setText("Seleccione Cargar partidos");
+    }
+
+    public void setUsuarioActual(Usuario usuario) {
+        this.usuarioActual = usuario;
+    }
+
+    @FXML
+    private void cargarPartidos() {
+
+        Task<List<Partido>> task = new Task<List<Partido>>() {
+
+            @Override
+            protected List<Partido> call() throws Exception {
+                return boletoDAO.listarPartidos();
+            }
+        };
+
+        btnCargarPartidos.setDisable(true);
+        lblEstado.setText("Consultando partidos...");
+
+        task.setOnSucceeded(e -> {
+
+            List<Partido> partidos = task.getValue();
+
+            cmbPartido.setItems(
+                    FXCollections.observableArrayList(partidos));
+
+            tblBoletos.getItems().clear();
+            limpiarResumen();
+
+            lblEstado.setText(
+                    "Partidos encontrados: " + partidos.size());
+
+            btnCargarPartidos.setDisable(false);
+        });
+
+        task.setOnFailed(e -> {
+
+            lblEstado.setText(
+                    "Error: " + task.getException().getMessage());
+
+            btnCargarPartidos.setDisable(false);
+        });
+
+        Thread hilo = new Thread(task);
+        hilo.setDaemon(true);
+        hilo.start();
+    }
+
+    @FXML
+    private void venderBoletos() {
+
+        Partido partido = cmbPartido.getValue();
+
+        if (partido == null) {
+            mostrarAlerta(
+                    "Seleccione un partido");
+            return;
+        }
+
+        if (usuarioActual == null) {
+            mostrarAlerta(
+                    "No hay un vendedor con sesión iniciada");
+            return;
+        }
+
+        int cantidad;
+
+        try {
+            cantidad = Integer.parseInt(
+                    txtCantidad.getText().trim());
+
+        } catch (NumberFormatException e) {
+            mostrarAlerta(
+                    "Ingrese una cantidad válida");
+            return;
+        }
+
+        if (cantidad <= 0) {
+            mostrarAlerta(
+                    "La cantidad debe ser mayor que cero");
+            return;
+        }
+
+        Task<List<Boleto>> task = new Task<List<Boleto>>() {
+
+            @Override
+            protected List<Boleto> call() throws Exception {
+
+                return boletoDAO.vender(
+                        partido.getId(),
+                        usuarioActual,
+                        cantidad
+                );
+            }
+        };
+
+        btnVender.setDisable(true);
+        lblEstado.setText("Registrando venta...");
+
+        task.setOnSucceeded(e -> {
+
+            List<Boleto> boletos = task.getValue();
+
+            lblEstado.setText(
+                    "Venta realizada: " +
+                            boletos.size() + " boletos");
+
+            txtCantidad.setText("1");
+
+            btnVender.setDisable(false);
+
+            consultarBoletos();
+        });
+
+        task.setOnFailed(e -> {
+
+            Throwable error = task.getException();
+
+            lblEstado.setText(
+                    "Error en la venta: " + error.getMessage());
+
+            mostrarAlerta(error.getMessage());
+
+            btnVender.setDisable(false);
+        });
+
+        Thread hilo = new Thread(task);
+        hilo.setDaemon(true);
+        hilo.start();
+    }
+
+    @FXML
+    private void consultarBoletos() {
+
+        Partido partido = cmbPartido.getValue();
+
+        if (partido == null) {
+            mostrarAlerta(
+                    "Seleccione un partido");
+            return;
+        }
+
+        Long partidoId = partido.getId();
+
+        Task<List<Boleto>> task = new Task<List<Boleto>>() {
+
+            @Override
+            protected List<Boleto> call() throws Exception {
+                return boletoDAO.listarPorPartido(partidoId);
+            }
+        };
+
+        lblEstado.setText("Consultando boletos...");
+
+        task.setOnSucceeded(e -> {
+
+            if (cmbPartido.getValue() == null ||
+                    !partidoId.equals(
+                            cmbPartido.getValue().getId())) {
+                return;
+            }
+
+            List<Boleto> boletos = task.getValue();
+
+            tblBoletos.setItems(
+                    FXCollections.observableArrayList(boletos));
+
+            lblEstado.setText(
+                    "Boletos encontrados: " + boletos.size());
+
+            actualizarResumen(partidoId);
+        });
+
+        task.setOnFailed(e -> {
+
+            lblEstado.setText(
+                    "Error: " + task.getException().getMessage());
+        });
+
+        Thread hilo = new Thread(task);
+        hilo.setDaemon(true);
+        hilo.start();
+    }
+
+    private void actualizarResumen(Long partidoId) {
+
+        Task<ResumenPartido> task = new Task<ResumenPartido>() {
+
+            @Override
+            protected ResumenPartido call() throws Exception {
+                return boletoDAO.obtenerResumen(partidoId);
+            }
+        };
+
+        task.setOnSucceeded(e -> {
+
+            if (cmbPartido.getValue() == null ||
+                    !partidoId.equals(
+                            cmbPartido.getValue().getId())) {
+                return;
+            }
+
+            ResumenPartido resumen = task.getValue();
+
+            lblVendidos.setText(
+                    "Vendidos: " + resumen.getVendidos());
+
+            lblDisponibles.setText(
+                    "Disponibles: " + resumen.getDisponibles());
+
+            lblAsistencias.setText(
+                    "Asistencias: " + resumen.getAsistencias());
+
+            lblRecaudacion.setText(
+                    "Recaudación: C$ " +
+                            resumen.getRecaudacion().toPlainString());
+        });
+
+        task.setOnFailed(e -> {
+            lblEstado.setText(
+                    "Error al consultar el resumen: " +
+                            task.getException().getMessage());
+        });
+
+        Thread hilo = new Thread(task);
+        hilo.setDaemon(true);
+        hilo.start();
+    }
+
+    private void limpiarResumen() {
+
+        lblVendidos.setText("Vendidos: 0");
+        lblDisponibles.setText("Disponibles: 0");
+        lblAsistencias.setText("Asistencias: 0");
+        lblRecaudacion.setText("Recaudación: C$ 0.00");
+    }
+
+    private void mostrarAlerta(String mensaje) {
+
+        Alert alerta = new Alert(Alert.AlertType.WARNING);
+        alerta.setTitle("Estadio UAM");
+        alerta.setHeaderText(null);
+        alerta.setContentText(mensaje);
+        alerta.showAndWait();
+    }
+}

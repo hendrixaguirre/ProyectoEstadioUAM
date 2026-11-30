@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ni.edu.uam.proyectoestadiouam.controller.ReporteController"
+            stylesheets="@estadio.css"
+            prefWidth="1040"
+            prefHeight="680">
+
+    <!-- ENCABEZADO -->
+    <top>
+        <VBox spacing="3" styleClass="encabezado">
+            <Label text="Estadio de béisbol UAM"
+                   styleClass="titulo"/>
+            <Label text="Gestión de boletos y control de acceso"
+                   styleClass="subtitulo"/>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="14" styleClass="contenido">
+
+            <!-- TÍTULO -->
+            <VBox spacing="3">
+                <Label text="Reportes del estadio"
+                       styleClass="titulo-panel"/>
+                <Label text="Generación y exportación de informes mediante JasperReports."
+                       styleClass="mensaje"/>
+            </VBox>
+
+            <!-- FILTROS -->
+            <VBox spacing="8" styleClass="panel">
+
+                <Label text="Parámetros del reporte"
+                       styleClass="titulo-panel"/>
+
+                <HBox spacing="12" alignment="CENTER_LEFT">
+
+                    <VBox spacing="4" HBox.hgrow="ALWAYS">
+                        <Label text="Partido"
+                               styleClass="etiqueta"/>
+
+                        <ComboBox fx:id="selectorPartido"
+                                  promptText="Todos los partidos"
+                                  maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="4" HBox.hgrow="ALWAYS">
+                        <Label text="Fecha inicial"
+                               styleClass="etiqueta"/>
+
+                        <DatePicker fx:id="fechaInicio"
+                                    promptText="Fecha inicial"
+                                    maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="4" HBox.hgrow="ALWAYS">
+                        <Label text="Fecha final"
+                               styleClass="etiqueta"/>
+
+                        <DatePicker fx:id="fechaFin"
+                                    promptText="Fecha final"
+                                    maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="4">
+                        <Label text=" "
+                               styleClass="etiqueta"/>
+
+                        <Button fx:id="limpiarButton"
+                                text="Limpiar filtros"
+                                onAction="#limpiarFiltros"
+                                styleClass="boton-secundario"/>
+                    </VBox>
+
+                </HBox>
+            </VBox>
+
+            <!-- REPORTES DISPONIBLES -->
+            <VBox spacing="12" VBox.vgrow="ALWAYS">
+
+                <Label text="Informes disponibles"
+                       styleClass="titulo-panel"/>
+
+                <!-- REPORTE DE VENTAS -->
+                <VBox spacing="10" styleClass="panel">
+
+                    <HBox spacing="12" alignment="CENTER_LEFT">
+
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+
+                            <Label text="Reporte de ventas y recaudación"
+                                   styleClass="titulo-panel"/>
+
+
+
+                            <Label text="Consulta los boletos vendidos, precios y recaudación generada por los partidos."
+                                   wrapText="true"
+                                   styleClass="mensaje"/>
+
+                        </VBox>
+
+                        <VBox spacing="8" minWidth="160">
+
+                            <Button fx:id="ventasVistaButton"
+                                    text="Vista previa"
+                                    onAction="#visualizarReporteVentas"
+                                    maxWidth="Infinity"
+                                    styleClass="boton-principal"/>
+
+                            <Button fx:id="ventasPDFButton"
+                                    text="Exportar PDF"
+                                    onAction="#exportarReporteVentas"
+                                    maxWidth="Infinity"
+                                    styleClass="boton-secundario"/>
+
+                        </VBox>
+
+                    </HBox>
+
+                </VBox>
+
+                <!-- REPORTE DE ASISTENCIA -->
+                <VBox spacing="10" styleClass="panel">
+
+                    <HBox spacing="12" alignment="CENTER_LEFT">
+
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+
+                            <Label text="Reporte de asistencia"
+                                   styleClass="titulo-panel"/>
+
+
+
+                            <Label text="Consulta los ingresos registrados, boletos utilizados y asistencia de los partidos."
+                                   wrapText="true"
+                                   styleClass="mensaje"/>
+
+                        </VBox>
+
+                        <VBox spacing="8" minWidth="160">
+
+                            <Button fx:id="asistenciaVistaButton"
+                                    text="Vista previa"
+                                    onAction="#visualizarReporteAsistencia"
+                                    maxWidth="Infinity"
+                                    styleClass="boton-principal"/>
+
+                            <Button fx:id="asistenciaPDFButton"
+                                    text="Exportar PDF"
+                                    onAction="#exportarReporteAsistencia"
+                                    maxWidth="Infinity"
+                                    styleClass="boton-secundario"/>
+
+                        </VBox>
+
+                    </HBox>
+
+                </VBox>
+
+                <!-- ESTADO -->
+                <VBox spacing="5" styleClass="panel">
+
+                    <Label text="Estado de generación"
+                           styleClass="titulo-panel"/>
+
+                    <Label fx:id="mensajeReporte"
+                           text="Selecciona los filtros y el informe que deseas generar."
+                           wrapText="true"
+                           styleClass="mensaje"/>
+
+                </VBox>
+
+            </VBox>
+
+        </VBox>
+    </center>
+
+</BorderPane>

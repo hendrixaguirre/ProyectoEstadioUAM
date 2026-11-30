@@ -1,0 +1,84 @@
+-fx-border-color: #d7e5da;
+-fx-border-radius: 6;
+-fx-padding: 6 9;
+-fx-font-weight: bold;
+-fx-text-fill: #255c43;
+}
+
+.separator .line {
+    -fx-border-color: #d9e4dc;
+    -fx-border-width: 1 0 0 0;
+}
+
+.text-field, .combo-box {
+    -fx-background-color: white;
+    -fx-border-color: #cbdacf;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-prompt-text-fill: #82958a;
+}
+
+.text-field:focused, .combo-box:focused {
+    -fx-border-color: #2c7455;
+}
+
+.button {
+    -fx-background-color: #e3eee6;
+    -fx-background-radius: 5;
+    -fx-text-fill: #22543b;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #d1e6d7;
+}
+
+.button:disabled {
+    -fx-opacity: 0.60;
+}
+
+.boton-principal {
+    -fx-background-color: #24694c;
+    -fx-text-fill: white;
+}
+
+.boton-principal:hover {
+    -fx-background-color: #1b563d;
+}
+
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #d6e3da;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-table-cell-border-color: transparent;
+}
+
+.table-view .column-header-background,
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: #e4f0e8;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #29543d;
+}
+
+.table-view .table-cell {
+    -fx-text-fill: #263c30;
+    -fx-padding: 6 9;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #f5f9f6;
+}
+
+.table-row-cell:filled:selected {
+    -fx-background-color: #d1e8d9;
+}
+
+.mensaje {
+    -fx-text-fill: #52695b;
+}

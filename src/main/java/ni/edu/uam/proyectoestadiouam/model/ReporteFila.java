@@ -10,14 +10,16 @@ public class ReporteFila {
     private final LocalDateTime fechaVenta;
     private final LocalDateTime fechaIngreso;
     private final BigDecimal precio;
+    private final String estadoPartido;
 
     public ReporteFila(String codigo, String partido, LocalDateTime fechaVenta,
-                       LocalDateTime fechaIngreso, BigDecimal precio) {
+                       LocalDateTime fechaIngreso, BigDecimal precio, String estadoPartido) {
         this.codigo = codigo;
         this.partido = partido;
         this.fechaVenta = fechaVenta;
         this.fechaIngreso = fechaIngreso;
         this.precio = precio;
+        this.estadoPartido = estadoPartido;
     }
 
     public String getCodigo() { return codigo; }
@@ -25,4 +27,5 @@ public class ReporteFila {
     public LocalDateTime getFechaVenta() { return fechaVenta; }
     public LocalDateTime getFechaIngreso() { return fechaIngreso; }
     public BigDecimal getPrecio() { return precio; }
+    public String getEstadoPartido() { return estadoPartido; }
 }

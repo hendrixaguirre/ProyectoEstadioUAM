@@ -7,6 +7,7 @@ import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.JREmptyDataSource;
 import ni.edu.uam.proyectoestadiouam.model.Boleto;
+import ni.edu.uam.proyectoestadiouam.dao.BoletoDAO;
 
 import java.io.File;
 import java.io.InputStream;
@@ -24,6 +25,9 @@ public class PDFService {
         if (boleto == null || destino == null) {
             throw new IllegalArgumentException("El boleto y el archivo de destino son obligatorios.");
         }
+
+        boleto = new BoletoDAO().obtenerParaExportar(boleto.getId());
+
         try (InputStream plantilla = PDFService.class.getResourceAsStream(PLANTILLA)) {
             if (plantilla == null) {
                 throw new IllegalStateException("No se encontró la plantilla PDF del boleto.");

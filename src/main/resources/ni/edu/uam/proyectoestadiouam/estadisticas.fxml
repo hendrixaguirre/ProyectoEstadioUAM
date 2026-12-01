@@ -1,6 +1,72 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ni.edu.uam.proyectoestadiouam.controller.EstadisticasController" stylesheets="@estadio.css" spacing="14" prefWidth="900" prefHeight="620" styleClass="contenido">
-<HBox spacing="10"><Label text="Estadísticas generales" styleClass="titulo-panel"/><Region HBox.hgrow="ALWAYS"/><Button text="Partidos" onAction="#volver"/><Button text="Reportes" onAction="#abrirReportes"/><Button text="Cerrar sesión" onAction="#cerrarSesion"/></HBox><HBox spacing="12"><VBox styleClass="metrica"><Label text="Partidos"/><Label fx:id="partidos" styleClass="metrica-valor"/></VBox><VBox styleClass="metrica"><Label text="Boletos vendidos"/><Label fx:id="vendidos" styleClass="metrica-valor"/></VBox><VBox styleClass="metrica"><Label text="Espacios disponibles"/><Label fx:id="disponibles" styleClass="metrica-valor"/></VBox><VBox styleClass="metrica"><Label text="Asistencia"/><Label fx:id="asistencia" styleClass="metrica-valor"/></VBox><VBox styleClass="metrica"><Label text="Recaudación"/><Label fx:id="recaudacion" styleClass="metrica-valor"/></VBox></HBox><TableView fx:id="tabla" VBox.vgrow="ALWAYS"><columns><TableColumn fx:id="encuentro" text="Encuentro" prefWidth="240"/><TableColumn fx:id="fecha" text="Fecha" prefWidth="140"/><TableColumn fx:id="venta" text="Boletos vendidos" prefWidth="130"/><TableColumn fx:id="entrada" text="Asistencia" prefWidth="120"/><TableColumn fx:id="total" text="Recaudación" prefWidth="140"/></columns></TableView><Button text="Actualizar" onAction="#actualizar"/>
+
+    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="encabezado">
+        <Label text="Estadísticas generales" styleClass="titulo"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Volver" onAction="#volver" styleClass="boton-secundario"/>
+        <Button text="Reportes" onAction="#abrirReportes" styleClass="boton-principal"/>
+        <Button text="Cerrar sesión" onAction="#cerrarSesion" styleClass="boton-principal"/>
+    </HBox>
+
+    <HBox spacing="12">
+        <VBox styleClass="metrica" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label text="Partidos" styleClass="metrica-titulo"/>
+            <Label fx:id="partidos" styleClass="metrica-valor"/>
+        </VBox>
+
+        <VBox styleClass="metrica" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label text="Boletos vendidos" styleClass="metrica-titulo"/>
+            <Label fx:id="vendidos" styleClass="metrica-valor"/>
+        </VBox>
+
+        <VBox styleClass="metrica" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label text="Espacios disponibles" styleClass="metrica-titulo"/>
+            <Label fx:id="disponibles" styleClass="metrica-valor"/>
+        </VBox>
+
+        <VBox styleClass="metrica" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label text="Asistencia" styleClass="metrica-titulo"/>
+            <Label fx:id="asistencia" styleClass="metrica-valor"/>
+        </VBox>
+
+        <VBox styleClass="metrica" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label text="Recaudación histórica" styleClass="metrica-titulo"/>
+            <Label fx:id="recaudacion" styleClass="metrica-valor"/>
+        </VBox>
+    </HBox>
+
+    <HBox spacing="12">
+        <VBox styleClass="metrica" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label text="Partidos programados" styleClass="metrica-titulo"/>
+            <Label fx:id="programados" styleClass="metrica-valor"/>
+        </VBox>
+
+        <VBox styleClass="metrica" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label text="Partidos cancelados" styleClass="metrica-titulo"/>
+            <Label fx:id="cancelados" styleClass="metrica-valor"/>
+        </VBox>
+
+        <VBox styleClass="metrica" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label text="Partidos finalizados" styleClass="metrica-titulo"/>
+            <Label fx:id="finalizados" styleClass="metrica-valor"/>
+        </VBox>
+    </HBox>
+
+    <TableView fx:id="tabla" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="encuentro" text="Encuentro" prefWidth="210"/>
+            <TableColumn fx:id="fecha" text="Fecha" prefWidth="120"/>
+            <TableColumn fx:id="estado" text="Estado" prefWidth="115"/>
+            <TableColumn fx:id="venta" text="Boletos vendidos" prefWidth="120"/>
+            <TableColumn fx:id="entrada" text="Asistencia" prefWidth="100"/>
+            <TableColumn fx:id="total" text="Recaudación" prefWidth="165"/>
+        </columns>
+    </TableView>
+
+    <Button text="Actualizar" onAction="#actualizar" styleClass="boton-secundario"/>
+
 </VBox>

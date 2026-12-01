@@ -1,19 +1,21 @@
 package ni.edu.uam.proyectoestadiouam.dao;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
+import jakarta.persistence.TypedQuery;
 import ni.edu.uam.proyectoestadiouam.database.JPAUtil;
+import ni.edu.uam.proyectoestadiouam.model.Partido;
+import ni.edu.uam.proyectoestadiouam.model.Venta;
 import ni.edu.uam.proyectoestadiouam.seguridad.Sesion;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.sql.Timestamp;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 public class VentaDAO {
 
-    public record FilaVenta(Long id, LocalDateTime fecha, String partido, String vendedor, int cantidad, BigDecimal total) {
+    public record FilaVenta(Long id, LocalDateTime fecha, String partido, String vendedor, int cantidad, BigDecimal total, String estadoPartido) {
 
     }
 
@@ -24,52 +26,81 @@ public class VentaDAO {
     public List<FilaVenta> listar() {
         return buscarPorFiltros(null, null, null);
     }
+
     public List<FilaVenta> buscarPorFiltros(LocalDate desde, LocalDate hasta, Long partidoId) {
         verificarPermiso();
+
         if (desde != null && hasta != null && desde.isAfter(hasta)) {
             throw new IllegalArgumentException("La fecha inicial no puede superar la final.");
         }
-        StringBuilder sql = new StringBuilder("""
-                SELECT v.id, v.fecha_venta, p.equipo_local || ' vs ' || p.equipo_visitante,
-                       u.nombre, v.cantidad, v.total
-                FROM public.ventas v
-                JOIN public.partidos p ON p.id = v.partido_id
-                JOIN public.usuarios u ON u.id = v.usuario_id
+
+        boolean administrador = Sesion.esAdmin();
+        Long usuarioId = Sesion.getUsuarioActual().getId();
+
+        StringBuilder jpql = new StringBuilder("""
+                SELECT v
+                FROM Venta v
+                JOIN FETCH v.partido p
+                JOIN FETCH v.usuario u
                 WHERE 1 = 1
                 """);
-        if (desde != null) sql.append(" AND v.fecha_venta >= :desde");
-        if (hasta != null) sql.append(" AND v.fecha_venta < :hasta");
-        if (partidoId != null) sql.append(" AND v.partido_id = :partido");
-        if (!Sesion.esAdmin()) sql.append(" AND v.usuario_id = :vendedor");
-        sql.append(" ORDER BY v.fecha_venta DESC, v.id DESC");
+
+        if (desde != null) jpql.append(" AND v.fechaVenta >= :desde");
+        if (hasta != null) jpql.append(" AND v.fechaVenta < :hasta");
+        if (partidoId != null) jpql.append(" AND p.id = :partido");
+        if (!administrador) jpql.append(" AND u.id = :vendedor");
+
+        jpql.append(" ORDER BY v.fechaVenta DESC, v.id DESC");
+
         try (EntityManager em = JPAUtil.getEntityManager()) {
-            Query query = em.createNativeQuery(sql.toString());
-            if (desde != null) query.setParameter("desde", Timestamp.valueOf(desde.atStartOfDay()));
-            if (hasta != null) query.setParameter("hasta", Timestamp.valueOf(hasta.plusDays(1).atStartOfDay()));
+            TypedQuery<Venta> query = em.createQuery(jpql.toString(), Venta.class);
+
+            if (desde != null) query.setParameter("desde", desde.atStartOfDay());
+            if (hasta != null) query.setParameter("hasta", hasta.plusDays(1).atStartOfDay());
             if (partidoId != null) query.setParameter("partido", partidoId);
-            if (!Sesion.esAdmin()) query.setParameter("vendedor", Sesion.getUsuarioActual().getId());
+            if (!administrador) query.setParameter("vendedor", usuarioId);
+
             List<FilaVenta> ventas = new ArrayList<>();
-            for (Object resultado : query.getResultList()) {
-                Object[] fila = (Object[]) resultado;
-                LocalDateTime fecha = fila[1] instanceof LocalDateTime f ? f : ((Timestamp) fila[1]).toLocalDateTime();
-                ventas.add(new FilaVenta(((Number) fila[0]).longValue(), fecha, (String) fila[2], (String) fila[3], ((Number) fila[4]).intValue(), (BigDecimal) fila[5]));
+
+            for (Venta venta : query.getResultList()) {
+                ventas.add(new FilaVenta(
+                        venta.getId(),
+                        venta.getFechaVenta(),
+                        venta.getPartido().getEncuentro(),
+                        venta.getUsuario().getNombre(),
+                        venta.getCantidad(),
+                        venta.getTotal(),
+                        venta.getPartido().getEstado()
+                ));
             }
+
             return ventas;
         }
     }
 
     public List<FiltroPartido> listarPartidos() {
         verificarPermiso();
+
         try (EntityManager em = JPAUtil.getEntityManager()) {
             List<FiltroPartido> partidos = new ArrayList<>();
-            for (Object resultado : em.createNativeQuery("""
-                    SELECT id, equipo_local || ' vs ' || equipo_visitante || ' (' ||
-                           to_char(fecha_hora, 'DD/MM/YYYY HH24:MI') || ')' AS nombre
-                    FROM public.partidos ORDER BY fecha_hora DESC, id DESC
-                    """).getResultList()) {
-                Object[] fila = (Object[]) resultado;
-                partidos.add(new FiltroPartido(((Number) fila[0]).longValue(), (String) fila[1]));
+
+            List<Partido> resultados = em.createQuery("""
+                    SELECT p
+                    FROM Partido p
+                    ORDER BY p.fechaHora DESC, p.id DESC
+                    """, Partido.class).getResultList();
+
+            DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+            for (Partido partido : resultados) {
+                partidos.add(new FiltroPartido(
+                        partido.getId(),
+                        partido.getEncuentro() + " (" +
+                                partido.getFechaHora().format(formato) +
+                                ") - " + partido.getEstado()
+                ));
             }
+
             return partidos;
         }
     }
@@ -77,6 +108,10 @@ public class VentaDAO {
     private void verificarPermiso() {
         if (!Sesion.puedeConsultarHistorial()) {
             throw new SecurityException("No tiene permiso para consultar el historial.");
+        }
+
+        if (Sesion.getUsuarioActual() == null || Sesion.getUsuarioActual().getId() == null) {
+            throw new SecurityException("No hay un usuario autenticado.");
         }
     }
 }

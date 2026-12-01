@@ -9,6 +9,7 @@ import ni.edu.uam.proyectoestadiouam.model.ResultadoAcceso;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
@@ -19,6 +20,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
 import ni.edu.uam.proyectoestadiouam.seguridad.Sesion;
 
 import java.time.LocalDateTime;
@@ -36,6 +38,7 @@ public class AccesoController {
     @FXML private TableView<Boleto> tablaIngresos;
     @FXML private TableColumn<Boleto, String> ingresoCodigoCol;
     @FXML private TableColumn<Boleto, LocalDateTime> ingresoHoraCol;
+    @FXML private Button btnVolver;
 
     private final PartidoDAO partidoDAO = new PartidoDAO();
     private final AccesoDAO accesoDAO = new AccesoDAO();
@@ -44,6 +47,24 @@ public class AccesoController {
 
     @FXML
     public void initialize() {
+        if (!Sesion.puedeValidarAcceso()) {
+            throw new SecurityException("Acceso no autorizado.");
+        }
+        btnVolver.setVisible(Sesion.esAdmin());
+        btnVolver.setManaged(Sesion.esAdmin());
+
+        selectorPartido.setConverter(new StringConverter<Partido>() {
+            @Override
+            public String toString(Partido partido) {
+                return partido == null ? "" : partido.getEncuentro();
+            }
+
+            @Override
+            public Partido fromString(String texto) {
+                return null;
+            }
+        });
+
         ingresoCodigoCol.setCellValueFactory(new PropertyValueFactory<>("codigo"));
         ingresoHoraCol.setCellValueFactory(new PropertyValueFactory<>("fechaIngreso"));
         ingresoHoraCol.setCellFactory(column -> new TableCell<>() {
@@ -63,12 +84,12 @@ public class AccesoController {
 
     private void cargarPartidos() {
         try {
-            List<Partido> partidos = partidoDAO.listar();
+            List<Partido> partidos = partidoDAO.listarProgramados();
             selectorPartido.setItems(FXCollections.observableArrayList(partidos));
             if (partidos.isEmpty()) {
                 limpiarMetricas();
                 listaIngresos.clear();
-                mostrarMensaje("No hay partidos registrados.", "mensaje-info");
+                mostrarMensaje("No hay partidos programados.", "mensaje-info");
             }
         } catch (RuntimeException error) {
             mostrarMensaje("Error al cargar los partidos: " + error.getMessage(), "mensaje-error");
@@ -77,6 +98,10 @@ public class AccesoController {
 
     @FXML
     private void validarAcceso() {
+        if (!Sesion.puedeValidarAcceso()) {
+            mostrarMensaje("No tiene permiso para validar boletos.", "mensaje-error");
+            return;
+        }
         Partido partido = selectorPartido.getValue();
         String codigo = codigoField.getText();
         if (partido == null) {
@@ -151,6 +176,23 @@ public class AccesoController {
         accesoMensaje.setText(mensaje);
         accesoMensaje.getStyleClass().removeAll("mensaje-exito", "mensaje-error", "mensaje-info");
         accesoMensaje.getStyleClass().add(estilo);
+    }
+
+    @FXML
+    private void volver() {
+        if (!Sesion.esAdmin()) {
+            mostrarMensaje("No tiene permiso para acceder a administración.", "mensaje-error");
+            return;
+        }
+        try {
+            Stage stage = (Stage) tablaIngresos.getScene().getWindow();
+            stage.setScene(new Scene(FXMLLoader.load(getClass().getResource("/ni/edu/uam/proyectoestadiouam/partidos.fxml"))));
+            stage.setTitle("Estadio UAM - Administración");
+            stage.sizeToScene();
+            stage.centerOnScreen();
+        } catch (Exception error) {
+            mostrarMensaje("No se pudo volver a administración.", "mensaje-error");
+        }
     }
 
     @FXML private void cerrarSesion() {

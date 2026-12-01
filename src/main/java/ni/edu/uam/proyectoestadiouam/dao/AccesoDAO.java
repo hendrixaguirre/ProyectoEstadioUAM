@@ -5,6 +5,8 @@ import ni.edu.uam.proyectoestadiouam.database.JPAUtil;
 import ni.edu.uam.proyectoestadiouam.model.Boleto;
 import ni.edu.uam.proyectoestadiouam.model.Partido;
 import ni.edu.uam.proyectoestadiouam.model.ResumenPartido;
+import ni.edu.uam.proyectoestadiouam.model.Usuario;
+import ni.edu.uam.proyectoestadiouam.seguridad.Sesion;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.LockModeType;
@@ -17,6 +19,8 @@ import java.util.Locale;
 
 public class AccesoDAO {
     public ResultadoAcceso validar(long partidoId, String codigo) {
+        Usuario usuarioSesion = verificarPermiso();
+
         if (codigo == null || codigo.isBlank()) {
             throw new IllegalArgumentException("Escribe el código del boleto.");
         }
@@ -24,9 +28,21 @@ public class AccesoDAO {
         EntityTransaction tx = em.getTransaction();
         try {
             tx.begin();
+
+            Usuario operador = em.find(Usuario.class, usuarioSesion.getId());
+
+            if (operador == null || (!"ADMIN".equals(operador.getRol())
+                    && !"ACCESO".equals(operador.getRol()))) {
+                throw new SecurityException("El usuario no tiene permiso para validar boletos.");
+            }
+
             Partido partido = em.find(Partido.class, partidoId, LockModeType.PESSIMISTIC_WRITE);
             if (partido == null) {
                 throw new IllegalArgumentException("El partido seleccionado no existe.");
+            }
+            if (!partido.estaProgramado()) {
+                throw new IllegalStateException("No se pueden validar boletos de un partido "
+                        + partido.getEstado().toLowerCase(Locale.ROOT) + ".");
             }
             List<Boleto> encontrados = em.createQuery(
                             "SELECT b FROM Boleto b JOIN FETCH b.partido WHERE b.codigo = :codigo", Boleto.class)
@@ -57,6 +73,8 @@ public class AccesoDAO {
     }
 
     public List<Boleto> listarIngresos(long partidoId) {
+        verificarPermiso();
+
         EntityManager em = JPAUtil.getEntityManager();
         try {
             return em.createQuery(
@@ -69,6 +87,8 @@ public class AccesoDAO {
     }
 
     public ResumenPartido consultarResumen(long partidoId) {
+        verificarPermiso();
+
         EntityManager em = JPAUtil.getEntityManager();
         try {
             Partido partido = em.find(Partido.class, partidoId);
@@ -92,5 +112,19 @@ public class AccesoDAO {
         } finally {
             em.close();
         }
+    }
+
+    private Usuario verificarPermiso() {
+        if (!Sesion.puedeValidarAcceso()) {
+            throw new SecurityException("No tiene permiso para realizar operaciones de acceso.");
+        }
+
+        Usuario usuario = Sesion.getUsuarioActual();
+
+        if (usuario == null || usuario.getId() == null) {
+            throw new SecurityException("No hay un usuario autenticado.");
+        }
+
+        return usuario;
     }
 }

@@ -4,6 +4,7 @@ import ni.edu.uam.proyectoestadiouam.model.ReporteFila;
 import ni.edu.uam.proyectoestadiouam.database.JPAUtil;
 import ni.edu.uam.proyectoestadiouam.model.Boleto;
 import ni.edu.uam.proyectoestadiouam.model.Partido;
+import ni.edu.uam.proyectoestadiouam.seguridad.Sesion;
 import jakarta.persistence.EntityManager;
 
 import java.time.LocalDate;
@@ -19,12 +20,14 @@ public class ReporteDAO {
     }
 
     public List<PartidoOpcion> listarPartidos() {
+        verificarPermiso();
+
         EntityManager em = JPAUtil.getEntityManager();
         try {
             return em.createQuery("SELECT p FROM Partido p ORDER BY p.fechaHora DESC", Partido.class)
                     .getResultList()
                     .stream()
-                    .map(p -> new PartidoOpcion(p.getId(), p.getEncuentro() + " — " + p.getFechaHora().format(FORMATO_PARTIDO)))
+                    .map(p -> new PartidoOpcion(p.getId(), p.getEncuentro() + " — " + p.getFechaHora().format(FORMATO_PARTIDO) + " — " + p.getEstado()))
                     .toList();
         } finally {
             em.close();
@@ -40,6 +43,8 @@ public class ReporteDAO {
     }
 
     private List<ReporteFila> consultar(boolean asistencia, Long partidoId, LocalDate inicio, LocalDate fin) {
+        verificarPermiso();
+
         if (inicio != null && fin != null && fin.isBefore(inicio)) {
             throw new IllegalArgumentException("La fecha final no puede ser anterior a la inicial.");
         }
@@ -64,10 +69,17 @@ public class ReporteDAO {
                             b.getPartido().getEncuentro(),
                             b.getFechaVenta(),
                             b.getFechaIngreso(),
-                            b.getPrecio()))
+                            b.getPrecio(),
+                            b.getPartido().getEstado()))
                     .toList();
         } finally {
             em.close();
+        }
+    }
+
+    private void verificarPermiso() {
+        if (!Sesion.puedeVerReportes()) {
+            throw new SecurityException("No tiene permiso para consultar reportes.");
         }
     }
 }

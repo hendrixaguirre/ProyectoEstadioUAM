@@ -37,6 +37,10 @@ public class ReporteController {
 
     @FXML
     public void initialize() {
+        if (!Sesion.puedeVerReportes()) {
+            throw new SecurityException("Acceso no autorizado.");
+        }
+
         mostrarMensaje("Selecciona los filtros y el informe que deseas generar.", "mensaje-info");
         try {
             selectorPartido.getItems().setAll(reporteDAO.listarPartidos());
@@ -51,6 +55,11 @@ public class ReporteController {
     @FXML private void exportarReporteAsistencia() { generarReporte("reporte_asistencia.jrxml", false, true); }
 
     private void generarReporte(String archivoPlantilla, boolean vistaPrevia, boolean asistencia) {
+        if (!Sesion.puedeVerReportes()) {
+            mostrarMensaje("No tiene permiso para generar reportes.", "mensaje-error");
+            return;
+        }
+
         try {
             LocalDate inicio = fechaInicio.getValue();
             LocalDate fin = fechaFin.getValue();
@@ -89,6 +98,12 @@ public class ReporteController {
             selector.getExtensionFilters().add(new FileChooser.ExtensionFilter("Archivo PDF", "*.pdf"));
             File destino = selector.showSaveDialog(mensajeReporte.getScene().getWindow());
             if (destino == null) return;
+
+            if (!Sesion.puedeVerReportes()) {
+                mostrarMensaje("No tiene permiso para exportar reportes.", "mensaje-error");
+                return;
+            }
+
             if (!destino.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".pdf")) {
                 destino = new File(destino.getParentFile(), destino.getName() + ".pdf");
             }
@@ -103,6 +118,11 @@ public class ReporteController {
 
     @FXML
     private void limpiarFiltros() {
+        if (!Sesion.puedeVerReportes()) {
+            mostrarMensaje("No tiene permiso para consultar reportes.", "mensaje-error");
+            return;
+        }
+
         selectorPartido.setValue(null);
         fechaInicio.setValue(null);
         fechaFin.setValue(null);
@@ -115,7 +135,23 @@ public class ReporteController {
         mensajeReporte.getStyleClass().add(estilo);
     }
 
-    @FXML private void volver(){navegar("/ni/edu/uam/proyectoestadiouam/estadisticas.fxml","Estadio UAM - Estadísticas");}
+    @FXML
+    private void volverPartidos() {
+        if (!Sesion.puedeGestionarPartidos()) {
+            mostrarMensaje("No tiene permiso para acceder a administración.", "mensaje-error");
+            return;
+        }
+        navegar("/ni/edu/uam/proyectoestadiouam/partidos.fxml", "Estadio UAM - Administración");
+    }
+
+    @FXML private void volver(){
+        if(!Sesion.puedeVerEstadisticas()){
+            mostrarMensaje("No tiene permiso para consultar estadísticas.","mensaje-error");
+            return;
+        }
+        navegar("/ni/edu/uam/proyectoestadiouam/estadisticas.fxml","Estadio UAM - Estadísticas");
+    }
+
     @FXML private void cerrarSesion(){Sesion.cerrarSesion();navegar("/ni/edu/uam/proyectoestadiouam/login.fxml","Estadio UAM - Inicio de sesión");}
     private void navegar(String recurso,String titulo){try{Stage stage=(Stage)mensajeReporte.getScene().getWindow();stage.setScene(new Scene(FXMLLoader.load(getClass().getResource(recurso))));stage.setTitle(titulo);}catch(Exception error){mostrarMensaje("No se pudo abrir la pantalla solicitada.","mensaje-error");}}
 }

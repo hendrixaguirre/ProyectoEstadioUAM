@@ -13,13 +13,15 @@
     <!-- ENCABEZADO ORIGINAL -->
     <top>
         <HBox spacing="12" alignment="CENTER_LEFT" styleClass="encabezado">
-          <VBox spacing="3" HBox.hgrow="ALWAYS">
-            <Label text="Estadio de béisbol UAM"
-                   styleClass="titulo"/>
-            <Label text="Gestión de boletos y control de acceso"
-                   styleClass="subtitulo"/>
-          </VBox>
-          <Button text="Cerrar sesión" onAction="#cerrarSesion"/>
+            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                <Label text="Estadio de béisbol UAM"
+                       styleClass="titulo"/>
+                <Label text="Gestión de boletos y control de acceso"
+                       styleClass="subtitulo"/>
+            </VBox>
+            <Button fx:id="btnVolver" text="Volver" onAction="#volver"
+                    styleClass="boton-principal" visible="false" managed="false"/>
+            <Button text="Cerrar sesión" onAction="#cerrarSesion"/>
         </HBox>
     </top>
 

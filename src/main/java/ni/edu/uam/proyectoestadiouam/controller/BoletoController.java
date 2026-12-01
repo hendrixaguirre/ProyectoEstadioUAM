@@ -57,6 +57,9 @@ public class BoletoController {
     private Button btnVender;
 
     @FXML
+    private Button btnVolver;
+
+    @FXML
     private Label lblEstado;
 
     @FXML
@@ -78,6 +81,13 @@ public class BoletoController {
 
     @FXML
     public void initialize() {
+
+        if (!Sesion.puedeVender()) {
+            throw new SecurityException("Acceso no autorizado.");
+        }
+
+        btnVolver.setVisible(Sesion.esAdmin());
+        btnVolver.setManaged(Sesion.esAdmin());
 
         colCodigo.setCellValueFactory(
                 new PropertyValueFactory<>("codigo"));
@@ -115,6 +125,16 @@ public class BoletoController {
         this.usuarioActual = usuario;
     }
 
+    @FXML
+    private void volver() {
+        if (!Sesion.esAdmin()) {
+            mostrarAlerta("No tiene permiso para acceder a administración.");
+            return;
+        }
+        navegar("/ni/edu/uam/proyectoestadiouam/partidos.fxml",
+                "Estadio UAM - Administración");
+    }
+
     @FXML private void abrirHistorial() { navegar("/ni/edu/uam/proyectoestadiouam/historial.fxml", "Estadio UAM - Historial"); }
     @FXML private void cerrarSesion() { Sesion.cerrarSesion(); navegar("/ni/edu/uam/proyectoestadiouam/login.fxml", "Estadio UAM - Inicio de sesión"); }
     private void navegar(String recurso, String titulo) {
@@ -122,6 +142,8 @@ public class BoletoController {
             Stage stage = (Stage) tblBoletos.getScene().getWindow();
             stage.setScene(new Scene(FXMLLoader.load(getClass().getResource(recurso))));
             stage.setTitle(titulo);
+            stage.sizeToScene();
+            stage.centerOnScreen();
         } catch (IOException error) {
             lblEstado.setText("No se pudo abrir la pantalla solicitada.");
         }
@@ -129,6 +151,11 @@ public class BoletoController {
 
     @FXML
     private void cargarPartidos() {
+
+        if (!Sesion.puedeVender()) {
+            mostrarAlerta("No tiene permiso para consultar partidos.");
+            return;
+        }
 
         Task<List<Partido>> task = new Task<List<Partido>>() {
 
@@ -173,6 +200,11 @@ public class BoletoController {
     @FXML
     private void venderBoletos() {
 
+        if (!Sesion.puedeVender()) {
+            mostrarAlerta("No tiene permiso para realizar ventas.");
+            return;
+        }
+
         Partido partido = cmbPartido.getValue();
 
         if (partido == null) {
@@ -184,6 +216,12 @@ public class BoletoController {
         if (usuarioActual == null) {
             mostrarAlerta(
                     "No hay un vendedor con sesión iniciada");
+            return;
+        }
+
+        if (!java.util.Objects.equals(usuarioActual.getId(),
+                Sesion.getUsuarioActual().getId())) {
+            mostrarAlerta("El vendedor no corresponde al usuario autenticado.");
             return;
         }
 
@@ -256,6 +294,11 @@ public class BoletoController {
     @FXML
     private void consultarBoletos() {
 
+        if (!Sesion.puedeVender()) {
+            mostrarAlerta("No tiene permiso para consultar boletos.");
+            return;
+        }
+
         Partido partido = cmbPartido.getValue();
 
         if (partido == null) {
@@ -308,6 +351,10 @@ public class BoletoController {
 
     @FXML
     private void exportarBoleto() {
+        if (!Sesion.puedeVender()) {
+            mostrarAlerta("No tiene permiso para exportar boletos.");
+            return;
+        }
         Boleto boleto = tblBoletos.getSelectionModel().getSelectedItem();
         if (boleto == null) {
             mostrarAlerta("Seleccione un boleto de la tabla para generar su PDF.");

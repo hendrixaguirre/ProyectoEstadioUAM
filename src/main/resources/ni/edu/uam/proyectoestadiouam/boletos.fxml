@@ -11,39 +11,44 @@
             stylesheets="@estadio.css">
     <children>
 
-        <Label layoutX="25.0" layoutY="20.0" text="Gestión de Venta de Boletos">
+        <Region layoutX="0.0" layoutY="0.0" prefWidth="1000.0" prefHeight="85.0"
+                AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0"
+                styleClass="encabezado" mouseTransparent="true"/>
+
+        <Label layoutX="25.0" layoutY="20.0" text="Gestión de Venta de Boletos" styleClass="titulo">
             <font>
                 <Font name="System Bold" size="25.0" />
             </font>
         </Label>
-        <Label layoutX="26.0" layoutY="58.0" text="Estadio de Béisbol UAM" />
-        <Button layoutX="710.0" layoutY="23.0" prefWidth="125.0" text="Historial" onAction="#abrirHistorial" />
-        <Button layoutX="850.0" layoutY="23.0" prefWidth="125.0" text="Cerrar sesión" onAction="#cerrarSesion" />
+        <Label layoutX="26.0" layoutY="58.0" text="Estadio de Béisbol UAM" styleClass="subtitulo" />
 
-        <Separator layoutX="25.0" layoutY="85.0" prefWidth="950.0" />
+        <Button fx:id="btnVolver" layoutX="570.0" layoutY="23.0" prefWidth="125.0" text="Volver" onAction="#volver"
+                visible="false" managed="false" styleClass="boton-secundario" />
+        <Button layoutX="710.0" layoutY="23.0" prefWidth="125.0" text="Historial" onAction="#abrirHistorial" styleClass="boton-principal" />
+        <Button layoutX="850.0" layoutY="23.0" prefWidth="125.0" text="Cerrar sesión" onAction="#cerrarSesion" styleClass="boton-principal" />
 
-        <Label layoutX="25.0" layoutY="110.0" text="Partido:" />
+        <Label layoutX="25.0" layoutY="110.0" text="Partido:" styleClass="etiqueta" />
         <ComboBox fx:id="cmbPartido" layoutX="90.0" layoutY="106.0" prefHeight="26.0" prefWidth="400.0" promptText="Seleccione un partido" />
-        <Button fx:id="btnCargarPartidos" layoutX="510.0" layoutY="106.0" mnemonicParsing="false" onAction="#cargarPartidos" prefHeight="26.0" prefWidth="150.0" text="Cargar partidos" />
-        <Button fx:id="btnConsultarBoletos" layoutX="680.0" layoutY="106.0" mnemonicParsing="false" onAction="#consultarBoletos" prefHeight="26.0" prefWidth="165.0" text="Consultar boletos" />
-        <Label layoutX="25.0" layoutY="158.0" text="Cantidad:" />
+        <Button fx:id="btnCargarPartidos" layoutX="510.0" layoutY="106.0" mnemonicParsing="false" onAction="#cargarPartidos" prefHeight="26.0" prefWidth="150.0" text="Cargar partidos" styleClass="boton-secundario" />
+        <Button fx:id="btnConsultarBoletos" layoutX="680.0" layoutY="106.0" mnemonicParsing="false" onAction="#consultarBoletos" prefHeight="26.0" prefWidth="165.0" text="Consultar boletos" styleClass="boton-secundario" />
+        <Label layoutX="25.0" layoutY="158.0" text="Cantidad:" styleClass="etiqueta" />
         <TextField fx:id="txtCantidad" layoutX="90.0" layoutY="154.0" prefHeight="26.0" prefWidth="100.0" text="1" />
-        <Button fx:id="btnVender" layoutX="210.0" layoutY="154.0" mnemonicParsing="false" onAction="#venderBoletos" prefHeight="26.0" prefWidth="150.0" text="Registrar venta" />
-        <Button layoutX="380.0" layoutY="154.0" mnemonicParsing="false" onAction="#exportarBoleto" prefHeight="26.0" prefWidth="170.0" text="Exportar boleto PDF" />
+        <Button fx:id="btnVender" layoutX="210.0" layoutY="154.0" mnemonicParsing="false" onAction="#venderBoletos" prefHeight="26.0" prefWidth="150.0" text="Registrar venta" styleClass="boton-principal" />
+        <Button layoutX="380.0" layoutY="154.0" mnemonicParsing="false" onAction="#exportarBoleto" prefHeight="26.0" prefWidth="170.0" text="Exportar boleto PDF" styleClass="boton-secundario" />
         <Separator layoutX="25.0" layoutY="200.0" prefWidth="950.0" />
 
-        <Label layoutX="25.0" layoutY="220.0" text="Resumen del partido">
+        <Label layoutX="25.0" layoutY="220.0" text="Resumen del partido" styleClass="titulo-panel">
             <font>
                 <Font name="System Bold" size="16.0" />
             </font>
         </Label>
-        <Label fx:id="lblVendidos" layoutX="25.0" layoutY="255.0" prefWidth="175.0" text="Vendidos: 0" />
-        <Label fx:id="lblDisponibles" layoutX="245.0" layoutY="255.0" prefWidth="175.0" text="Disponibles: 0" />
-        <Label fx:id="lblAsistencias" layoutX="465.0" layoutY="255.0" prefWidth="175.0" text="Asistencias: 0" />
-        <Label fx:id="lblRecaudacion" layoutX="685.0" layoutY="255.0" prefWidth="250.0" text="Recaudación: C$ 0.00" />
+        <Label fx:id="lblVendidos" layoutX="25.0" layoutY="250.0" prefWidth="205.0" text="Vendidos: 0" styleClass="metrica,etiqueta" />
+        <Label fx:id="lblDisponibles" layoutX="245.0" layoutY="250.0" prefWidth="205.0" text="Disponibles: 0" styleClass="metrica,etiqueta" />
+        <Label fx:id="lblAsistencias" layoutX="465.0" layoutY="250.0" prefWidth="205.0" text="Asistencias: 0" styleClass="metrica,etiqueta" />
+        <Label fx:id="lblRecaudacion" layoutX="685.0" layoutY="250.0" prefWidth="290.0" text="Recaudación: C$ 0.00" styleClass="metrica,etiqueta" />
         <Separator layoutX="25.0" layoutY="290.0"
                    prefWidth="950.0" />
-        <Label layoutX="25.0" layoutY="310.0" text="Boletos registrados">
+        <Label layoutX="25.0" layoutY="310.0" text="Boletos registrados" styleClass="titulo-panel">
             <font><Font name="System Bold" size="16.0" /></font>
         </Label>
         <TableView fx:id="tblBoletos"
@@ -53,11 +58,11 @@
                 <TableColumn fx:id="colCodigo" prefWidth="255.0" text="Código del boleto" />
                 <TableColumn fx:id="colPrecio" prefWidth="160.0" text="Precio" />
                 <TableColumn fx:id="colFechaVenta" prefWidth="275.0" text="Fecha de venta" />
-                <TableColumn fx:id="colEstado" prefWidth="255.0" text="Estado" />
+                <TableColumn fx:id="colEstado" prefWidth="235.0" text="Estado" />
             </columns>
         </TableView>
         <Separator layoutX="25.0" layoutY="600.0" prefWidth="950.0" />
-        <Label fx:id="lblEstado" layoutX="25.0" layoutY="615.0" prefWidth="950.0" text="Seleccione Cargar partidos" />
+        <Label fx:id="lblEstado" layoutX="25.0" layoutY="615.0" prefWidth="950.0" text="Seleccione Cargar partidos" styleClass="mensaje" />
     </children>
 
 </AnchorPane>

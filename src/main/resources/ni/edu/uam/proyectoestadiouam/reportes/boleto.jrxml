@@ -7,52 +7,55 @@
     <parameter name="precio" class="java.lang.String"/>
     <parameter name="estado" class="java.lang.String"/>
     <title height="500">
-        <element kind="rectangle" x="0" y="0" width="360" height="490" radius="12" backcolor="#F4F7FA" mode="Opaque" forecolor="#DCE4EB"/>
-        <element kind="staticText" x="24" y="25" width="312" height="32" forecolor="#17324D" fontSize="20.0" bold="true">
+        <element kind="rectangle" x="0" y="0" width="360" height="490" radius="12" backcolor="#F5F8F5" mode="Opaque" forecolor="#D6E1D9"/>
+        <element kind="rectangle" x="0" y="0" width="360" height="98" radius="12" backcolor="#16362B" mode="Opaque" forecolor="#16362B"/>
+        <element kind="rectangle" x="0" y="70" width="360" height="28" backcolor="#16362B" mode="Opaque" forecolor="#16362B"/>
+        <element kind="staticText" x="24" y="25" width="312" height="32" forecolor="#FFFFFF" fontSize="20.0" bold="true">
             <text><![CDATA[ESTADIO UAM]]></text>
         </element>
-        <element kind="staticText" x="24" y="62" width="312" height="22" forecolor="#52677A" fontSize="11.0">
+        <element kind="staticText" x="24" y="62" width="312" height="22" forecolor="#D5E8DC" fontSize="11.0">
             <text><![CDATA[BOLETO DE INGRESO]]></text>
         </element>
-        <element kind="line" x="24" y="98" width="312" height="1" forecolor="#C7D3DE"/>
-        <element kind="staticText" x="24" y="120" width="312" height="20" forecolor="#52677A" fontSize="9.0" bold="true">
+        <element kind="rectangle" x="0" y="98" width="360" height="3" backcolor="#67A77D" mode="Opaque" forecolor="#67A77D"/>
+        <element kind="staticText" x="24" y="120" width="312" height="20" forecolor="#4F6458" fontSize="9.0" bold="true">
             <text><![CDATA[PARTIDO]]></text>
         </element>
-        <element kind="textField" x="24" y="143" width="312" height="38" forecolor="#17324D" fontSize="16.0" bold="true">
+        <element kind="textField" x="24" y="143" width="312" height="38" forecolor="#16362B" fontSize="16.0" bold="true">
             <expression><![CDATA[$P{partido}]]></expression>
         </element>
-        <element kind="staticText" x="24" y="205" width="145" height="18" forecolor="#52677A" fontSize="9.0" bold="true">
+        <element kind="staticText" x="24" y="205" width="145" height="18" forecolor="#4F6458" fontSize="9.0" bold="true">
             <text><![CDATA[FECHA DEL PARTIDO]]></text>
         </element>
-        <element kind="textField" x="24" y="226" width="145" height="22" forecolor="#243746" fontSize="11.0">
+        <element kind="textField" x="24" y="226" width="145" height="22" forecolor="#283D34" fontSize="11.0">
             <expression><![CDATA[$P{fechaPartido}]]></expression>
         </element>
-        <element kind="staticText" x="190" y="205" width="145" height="18" forecolor="#52677A" fontSize="9.0" bold="true">
+        <element kind="staticText" x="190" y="205" width="145" height="18" forecolor="#4F6458" fontSize="9.0" bold="true">
             <text><![CDATA[PRECIO]]></text>
         </element>
-        <element kind="textField" x="190" y="226" width="145" height="22" forecolor="#17324D" fontSize="13.0" bold="true">
+        <element kind="textField" x="190" y="226" width="145" height="22" forecolor="#24684D" fontSize="13.0" bold="true">
             <expression><![CDATA[$P{precio}]]></expression>
         </element>
-        <element kind="line" x="24" y="275" width="312" height="1" forecolor="#C7D3DE"/>
-        <element kind="staticText" x="24" y="296" width="312" height="18" forecolor="#52677A" fontSize="9.0" bold="true">
+        <element kind="line" x="24" y="275" width="312" height="1" forecolor="#B8CFC0"/>
+        <element kind="rectangle" x="16" y="286" width="328" height="78" radius="6" backcolor="#E7F2E9" mode="Opaque" forecolor="#CBDCD0"/>
+        <element kind="staticText" x="24" y="296" width="312" height="18" forecolor="#4F6458" fontSize="9.0" bold="true">
             <text><![CDATA[CÓDIGO ÚNICO]]></text>
         </element>
-        <element kind="textField" x="24" y="320" width="312" height="34" forecolor="#17324D" fontSize="19.0" bold="true">
+        <element kind="textField" x="24" y="320" width="312" height="34" forecolor="#16362B" fontSize="19.0" bold="true">
             <expression><![CDATA[$P{codigo}]]></expression>
         </element>
-        <element kind="staticText" x="24" y="375" width="145" height="18" forecolor="#52677A" fontSize="9.0" bold="true">
+        <element kind="staticText" x="24" y="375" width="145" height="18" forecolor="#4F6458" fontSize="9.0" bold="true">
             <text><![CDATA[FECHA DE VENTA]]></text>
         </element>
-        <element kind="textField" x="24" y="397" width="145" height="22" forecolor="#243746" fontSize="10.0">
+        <element kind="textField" x="24" y="397" width="145" height="22" forecolor="#283D34" fontSize="10.0">
             <expression><![CDATA[$P{fechaVenta}]]></expression>
         </element>
-        <element kind="staticText" x="190" y="375" width="145" height="18" forecolor="#52677A" fontSize="9.0" bold="true">
+        <element kind="staticText" x="190" y="375" width="145" height="18" forecolor="#4F6458" fontSize="9.0" bold="true">
             <text><![CDATA[ESTADO]]></text>
         </element>
-        <element kind="textField" x="190" y="397" width="145" height="22" forecolor="#243746" fontSize="10.0">
+        <element kind="textField" x="190" y="397" width="145" height="22" forecolor="#283D34" fontSize="10.0">
             <expression><![CDATA[$P{estado}]]></expression>
         </element>
-        <element kind="staticText" x="24" y="450" width="312" height="20" forecolor="#52677A" fontSize="8.0" hTextAlign="Center">
+        <element kind="staticText" x="24" y="450" width="312" height="20" forecolor="#4F6458" fontSize="8.0" hTextAlign="Center">
             <text><![CDATA[Conserve este comprobante para ingresar al estadio.]]></text>
         </element>
     </title>

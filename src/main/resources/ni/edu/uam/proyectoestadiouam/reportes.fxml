@@ -13,14 +13,15 @@
     <!-- ENCABEZADO -->
     <top>
         <HBox spacing="12" alignment="CENTER_LEFT" styleClass="encabezado">
-          <VBox spacing="3" HBox.hgrow="ALWAYS">
-            <Label text="Estadio de béisbol UAM"
-                   styleClass="titulo"/>
-            <Label text="Gestión de boletos y control de acceso"
-                   styleClass="subtitulo"/>
-          </VBox>
-          <Button text="Estadísticas" onAction="#volver"/>
-          <Button text="Cerrar sesión" onAction="#cerrarSesion"/>
+            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                <Label text="Estadio de béisbol UAM"
+                       styleClass="titulo"/>
+                <Label text="Reportes de ventas y asistencia"
+                       styleClass="subtitulo"/>
+            </VBox>
+            <Button text="Volver" onAction="#volverPartidos" styleClass="boton-secundario"/>
+            <Button text="Estadísticas" onAction="#volver" styleClass="boton-principal"/>
+            <Button text="Cerrar sesión" onAction="#cerrarSesion" styleClass="boton-principal"/>
         </HBox>
     </top>
 
@@ -49,6 +50,7 @@
 
                         <ComboBox fx:id="selectorPartido"
                                   promptText="Todos los partidos"
+                                  prefWidth="400"
                                   maxWidth="Infinity"/>
                     </VBox>
 
@@ -99,8 +101,6 @@
                             <Label text="Reporte de ventas y recaudación"
                                    styleClass="titulo-panel"/>
 
-
-
                             <Label text="Consulta los boletos vendidos, precios y recaudación generada por los partidos."
                                    wrapText="true"
                                    styleClass="mensaje"/>
@@ -136,8 +136,6 @@
 
                             <Label text="Reporte de asistencia"
                                    styleClass="titulo-panel"/>
-
-
 
                             <Label text="Consulta los ingresos registrados, boletos utilizados y asistencia de los partidos."
                                    wrapText="true"

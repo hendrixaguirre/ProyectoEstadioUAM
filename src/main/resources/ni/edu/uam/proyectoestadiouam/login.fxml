@@ -4,29 +4,30 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<AnchorPane prefHeight="390.0" prefWidth="480.0" style="-fx-background-color: #edf3f1;"
+<AnchorPane prefHeight="390.0" prefWidth="480.0" stylesheets="@estadio.css"
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="ni.edu.uam.proyectoestadiouam.controller.LoginController">
     <children>
         <Label layoutX="0.0" layoutY="0.0" prefWidth="480.0" prefHeight="85.0" alignment="CENTER"
-               text="ESTADIO UAM" style="-fx-background-color: #174c48; -fx-text-fill: white;">
+               text="ESTADIO UAM" styleClass="encabezado,titulo">
             <font><Font name="System Bold" size="26.0" /></font>
         </Label>
-        <Label layoutX="60.0" layoutY="105.0" text="Inicio de sesión">
+        <Label layoutX="60.0" layoutY="105.0" text="Inicio de sesión"
+               styleClass="titulo-panel" style="-fx-font-size: 22px;">
             <font><Font name="System Bold" size="22.0" /></font>
         </Label>
-        <Label layoutX="60.0" layoutY="155.0" text="Usuario" />
+        <Label layoutX="60.0" layoutY="155.0" text="Usuario" styleClass="etiqueta" />
         <TextField fx:id="txtUsuario" layoutX="60.0" layoutY="177.0" prefWidth="360.0" prefHeight="35.0"
                    promptText="Ingrese su usuario" />
-        <Label layoutX="60.0" layoutY="225.0" text="Contraseña" />
+        <Label layoutX="60.0" layoutY="225.0" text="Contraseña" styleClass="etiqueta" />
         <PasswordField fx:id="txtClave" layoutX="60.0" layoutY="247.0" prefWidth="360.0" prefHeight="35.0"
                        promptText="Ingrese su contraseña" />
         <Button fx:id="btnIngresar" layoutX="60.0" layoutY="302.0" prefWidth="360.0" prefHeight="37.0"
                 text="Iniciar sesión" defaultButton="true" onAction="#iniciarSesion"
-                style="-fx-background-color: #174c48; -fx-text-fill: white; -fx-font-weight: bold;" />
+                styleClass="boton-principal" />
         <Label fx:id="lblMensaje" layoutX="40.0" layoutY="348.0" prefWidth="400.0" prefHeight="36.0"
                alignment="CENTER" textAlignment="CENTER" wrapText="true" text=""
-               style="-fx-text-fill: #923b35;">
+               styleClass="mensaje-error">
             <font><Font size="12.0" /></font>
         </Label>
     </children>

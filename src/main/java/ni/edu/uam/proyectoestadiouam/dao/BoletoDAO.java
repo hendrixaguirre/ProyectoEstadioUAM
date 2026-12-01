@@ -1,4 +1,3 @@
-
 package ni.edu.uam.proyectoestadiouam.dao;
 
 import jakarta.persistence.EntityManager;
@@ -10,6 +9,7 @@ import ni.edu.uam.proyectoestadiouam.model.Partido;
 import ni.edu.uam.proyectoestadiouam.model.ResumenPartido;
 import ni.edu.uam.proyectoestadiouam.model.Usuario;
 import ni.edu.uam.proyectoestadiouam.model.Venta;
+import ni.edu.uam.proyectoestadiouam.seguridad.Sesion;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -20,13 +20,15 @@ public class BoletoDAO {
 
     public List<Partido> listarPartidos() {
 
+        verificarPermiso();
+
         EntityManager em = JPAUtil.getEntityManager();
 
         try {
             return em.createQuery(
-                    "SELECT p FROM Partido p ORDER BY p.id",
+                    "SELECT p FROM Partido p WHERE p.estado = :estado ORDER BY p.id",
                     Partido.class
-            ).getResultList();
+            ).setParameter("estado", "PROGRAMADO").getResultList();
 
         } finally {
             em.close();
@@ -37,10 +39,18 @@ public class BoletoDAO {
     public List<Boleto> vender(Long partidoId, Usuario usuario,
                                int cantidad) {
 
+        Usuario usuarioSesion = verificarPermiso();
+
         if (partidoId == null || usuario == null ||
                 usuario.getId() == null || cantidad <= 0) {
             throw new IllegalArgumentException(
                     "Los datos de la venta no son válidos"
+            );
+        }
+
+        if (!usuarioSesion.getId().equals(usuario.getId())) {
+            throw new SecurityException(
+                    "El vendedor no coincide con el usuario autenticado."
             );
         }
 
@@ -62,6 +72,13 @@ public class BoletoDAO {
                 );
             }
 
+            if (!partido.estaProgramado()) {
+                throw new IllegalStateException(
+                        "No se pueden vender boletos de un partido " +
+                                partido.getEstado().toLowerCase()
+                );
+            }
+
             Usuario vendedor = em.find(
                     Usuario.class, usuario.getId()
             );
@@ -69,6 +86,13 @@ public class BoletoDAO {
             if (vendedor == null) {
                 throw new IllegalArgumentException(
                         "El usuario no existe"
+                );
+            }
+
+            if (!"ADMIN".equals(vendedor.getRol()) &&
+                    !"VENTA".equals(vendedor.getRol())) {
+                throw new SecurityException(
+                        "El usuario no tiene permiso para registrar ventas."
                 );
             }
 
@@ -123,6 +147,8 @@ public class BoletoDAO {
 
     public List<Boleto> listarPorPartido(Long partidoId) {
 
+        verificarPermiso();
+
         EntityManager em = JPAUtil.getEntityManager();
 
         try {
@@ -142,6 +168,8 @@ public class BoletoDAO {
 
     public List<Boleto> listarPorVenta(Long ventaId) {
 
+        verificarPermiso();
+
         EntityManager em = JPAUtil.getEntityManager();
 
         try {
@@ -159,7 +187,52 @@ public class BoletoDAO {
         }
     }
 
+    public Boleto obtenerParaExportar(Long boletoId) {
+
+        verificarPermiso();
+
+        if (boletoId == null) {
+            throw new IllegalArgumentException(
+                    "Debe seleccionar un boleto válido."
+            );
+        }
+
+        EntityManager em = JPAUtil.getEntityManager();
+
+        try {
+            List<Boleto> boletos = em.createQuery(
+                            "SELECT b FROM Boleto b " +
+                                    "JOIN FETCH b.partido " +
+                                    "WHERE b.id = :boletoId",
+                            Boleto.class
+                    ).setParameter("boletoId", boletoId)
+                    .getResultList();
+
+            if (boletos.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "El boleto no existe."
+                );
+            }
+
+            Boleto boleto = boletos.get(0);
+
+            if (!boleto.getPartido().estaProgramado()) {
+                throw new IllegalStateException(
+                        "No se puede exportar un boleto de un partido " +
+                                boleto.getPartido().getEstado().toLowerCase(java.util.Locale.ROOT) + "."
+                );
+            }
+
+            return boleto;
+
+        } finally {
+            em.close();
+        }
+    }
+
     public ResumenPartido obtenerResumen(Long partidoId) {
+
+        verificarPermiso();
 
         EntityManager em = JPAUtil.getEntityManager();
 
@@ -211,5 +284,24 @@ public class BoletoDAO {
         } finally {
             em.close();
         }
+    }
+
+    private Usuario verificarPermiso() {
+
+        if (!Sesion.puedeVender()) {
+            throw new SecurityException(
+                    "No tiene permiso para realizar operaciones de venta."
+            );
+        }
+
+        Usuario usuario = Sesion.getUsuarioActual();
+
+        if (usuario == null || usuario.getId() == null) {
+            throw new SecurityException(
+                    "No hay un usuario autenticado."
+            );
+        }
+
+        return usuario;
     }
 }

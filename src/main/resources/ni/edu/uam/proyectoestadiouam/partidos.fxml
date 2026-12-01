@@ -2,6 +2,23 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ni.edu.uam.proyectoestadiouam.controller.PartidoController" stylesheets="@estadio.css" prefWidth="1040" prefHeight="700">
-<top><HBox spacing="12" styleClass="encabezado"><Label text="Gestión de partidos" styleClass="titulo"/><Region HBox.hgrow="ALWAYS"/><Button text="Clima actual" onAction="#consultarClima"/><Button text="Estadísticas" onAction="#abrirEstadisticas"/><Button text="Reportes" onAction="#abrirReportes"/><Button text="Cerrar sesión" onAction="#cerrarSesion"/></HBox></top>
-<center><HBox spacing="14" styleClass="contenido"><VBox spacing="10" HBox.hgrow="ALWAYS" styleClass="panel"><Label text="Calendario" styleClass="titulo-panel"/><TableView fx:id="tabla" VBox.vgrow="ALWAYS"><columns><TableColumn fx:id="encuentro" text="Encuentro" prefWidth="220"/><TableColumn fx:id="fecha" text="Fecha y hora" prefWidth="180"/><TableColumn fx:id="precio" text="Precio" prefWidth="100"/><TableColumn fx:id="aforo" text="Aforo" prefWidth="80"/></columns></TableView><Button text="Actualizar lista" onAction="#actualizar"/></VBox><VBox spacing="8" prefWidth="300" styleClass="panel"><Label text="Datos del encuentro" styleClass="titulo-panel"/><TextField fx:id="local" promptText="Equipo local"/><TextField fx:id="visitante" promptText="Equipo visitante"/><DatePicker fx:id="fechaPicker" promptText="Fecha"/><TextField fx:id="hora" promptText="Hora HH:mm"/><TextField fx:id="precioField" promptText="Precio C$"/><TextField fx:id="capacidad" promptText="Aforo general"/><Button text="Guardar partido" onAction="#guardar"/><Button text="Nuevo" onAction="#nuevo"/><Label fx:id="mensaje" wrapText="true"/></VBox></HBox></center>
+    <top><HBox spacing="12" alignment="CENTER_LEFT" styleClass="encabezado"><Label text="Gestión de partidos" styleClass="titulo"/><Region HBox.hgrow="ALWAYS"/>
+        <MenuButton text="Operaciones" prefHeight="33.0" styleClass="boton-secundario">
+            <items>
+                <MenuItem text="Venta de boletos" onAction="#abrirVentas"/>
+                <MenuItem text="Historial de ventas" onAction="#abrirHistorial"/>
+                <MenuItem text="Control de acceso" onAction="#abrirAcceso"/>
+            </items>
+        </MenuButton>
+        <Button text="Clima actual" onAction="#consultarClima" styleClass="boton-principal"/><Button text="Estadísticas" onAction="#abrirEstadisticas" styleClass="boton-principal"/><Button text="Reportes" onAction="#abrirReportes" styleClass="boton-principal"/><Button text="Cerrar sesión" onAction="#cerrarSesion" styleClass="boton-principal"/></HBox></top>
+    <center><HBox spacing="14" styleClass="contenido"><VBox spacing="10" HBox.hgrow="ALWAYS" styleClass="panel">
+        <HBox spacing="10" alignment="CENTER_LEFT"><Label text="Calendario" styleClass="titulo-panel"/><Region HBox.hgrow="ALWAYS"/><Label text="Estado:" styleClass="etiqueta"/><ComboBox fx:id="filtroEstado" prefWidth="155" promptText="Todos"/></HBox>
+        <TableView fx:id="tabla" VBox.vgrow="ALWAYS"><columns><TableColumn fx:id="encuentro" text="Encuentro" prefWidth="190"/><TableColumn fx:id="fecha" text="Fecha y hora" prefWidth="155"/><TableColumn fx:id="precio" text="Precio C$" prefWidth="90"/><TableColumn fx:id="aforo" text="Aforo" prefWidth="65"/><TableColumn fx:id="estado" text="Estado" prefWidth="110"/></columns></TableView>
+        <Button text="Actualizar lista" onAction="#actualizar" styleClass="boton-secundario"/></VBox><VBox spacing="8" prefWidth="300" styleClass="panel"><Label text="Datos del encuentro" styleClass="titulo-panel"/><TextField fx:id="local" promptText="Equipo local"/><TextField fx:id="visitante" promptText="Equipo visitante"/><DatePicker fx:id="fechaPicker" promptText="Fecha"/><TextField fx:id="hora" promptText="Hora HH:mm"/><TextField fx:id="precioField" promptText="Precio C$"/><TextField fx:id="capacidad" promptText="Aforo general"/>
+        <Button fx:id="btnGuardar" text="Guardar partido" onAction="#guardar" styleClass="boton-principal"/><Button text="Nuevo" onAction="#nuevo" styleClass="boton-secundario"/>
+        <Separator/>
+        <Button fx:id="btnFinalizar" text="Finalizar partido" onAction="#finalizarPartido" maxWidth="Infinity" disable="true" styleClass="boton-principal"/>
+        <Button fx:id="btnCancelar" text="Cancelar partido" onAction="#cancelarPartido" maxWidth="Infinity" disable="true" style="-fx-background-color: #973b32; -fx-text-fill: white; -fx-background-radius: 5;"/>
+        <Label fx:id="estadoInfo" wrapText="true" styleClass="mensaje"/>
+        <Label fx:id="mensaje" wrapText="true"/></VBox></HBox></center>
 </BorderPane>

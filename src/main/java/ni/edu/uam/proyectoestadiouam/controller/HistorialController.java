@@ -5,6 +5,7 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
@@ -22,6 +23,7 @@ public class HistorialController {
     @FXML private TableView<FilaVenta> tblVentas;
     @FXML private TableColumn<FilaVenta, Long> colId;
     @FXML private TableColumn<FilaVenta, String> colFecha, colPartido, colVendedor, colTotal;
+    @FXML private TableColumn<FilaVenta, String> colEstado;
     @FXML private TableColumn<FilaVenta, Integer> colCantidad;
     @FXML private DatePicker dpDesde, dpHasta;
     @FXML private ComboBox<FiltroPartido> cmbPartido;
@@ -55,6 +57,28 @@ public class HistorialController {
         colVendedor.setCellValueFactory(f -> new ReadOnlyStringWrapper(f.getValue().vendedor()));
         colCantidad.setCellValueFactory(f -> new ReadOnlyObjectWrapper<>(f.getValue().cantidad()));
         colTotal.setCellValueFactory(f -> new ReadOnlyStringWrapper(moneda(f.getValue().total())));
+        colEstado.setCellValueFactory(f -> new ReadOnlyStringWrapper(f.getValue().estadoPartido()));
+
+        colEstado.setCellFactory(columna -> new TableCell<>() {
+            @Override
+            protected void updateItem(String estado, boolean empty) {
+                super.updateItem(estado, empty);
+                setText(empty ? null : estado);
+                setStyle("");
+
+                if (!empty && estado != null) {
+                    switch (estado) {
+                        case "PROGRAMADO" ->
+                                setStyle("-fx-text-fill: #24684d; -fx-font-weight: bold;");
+                        case "CANCELADO" ->
+                                setStyle("-fx-text-fill: #973b32; -fx-font-weight: bold;");
+                        case "FINALIZADO" ->
+                                setStyle("-fx-text-fill: #52645a; -fx-font-weight: bold;");
+                    }
+                }
+            }
+        });
+
         colTotal.setComparator((a, b) ->
                 new BigDecimal(a.substring(3).replace(",", ""))
                         .compareTo(new BigDecimal(b.substring(3).replace(",", ""))));
@@ -112,6 +136,42 @@ public class HistorialController {
         lblMensaje.setStyle("-fx-text-fill: #923b35;");
         lblMensaje.setText("No se pudo consultar el historial. Revise la consola.");
         e.printStackTrace();
+    }
+
+    @FXML
+    private void volver() {
+        try {
+            String ubicacionFXML;
+            String titulo;
+
+            if (Sesion.esAdmin()) {
+                ubicacionFXML = "/ni/edu/uam/proyectoestadiouam/partidos.fxml";
+                titulo = "Estadio UAM - Administración";
+            } else if (Sesion.esVenta()) {
+                ubicacionFXML = "/ni/edu/uam/proyectoestadiouam/boletos.fxml";
+                titulo = "Estadio UAM - Ventas";
+            } else {
+                throw new SecurityException("Acceso no autorizado.");
+            }
+
+            Stage stage = (Stage) tblVentas.getScene().getWindow();
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(ubicacionFXML));
+            Parent root = cargador.load();
+
+            if (cargador.getController() instanceof BoletoController controlador) {
+                controlador.setUsuarioActual(Sesion.getUsuarioActual());
+            }
+
+            stage.setScene(new Scene(root));
+            stage.setTitle(titulo);
+            stage.sizeToScene();
+            stage.centerOnScreen();
+
+        } catch (Exception e) {
+            lblMensaje.setStyle("-fx-text-fill: #923b35;");
+            lblMensaje.setText("No se pudo regresar a la pantalla principal.");
+            e.printStackTrace();
+        }
     }
 
     @FXML

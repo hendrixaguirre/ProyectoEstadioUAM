@@ -36,36 +36,46 @@ public class BoletoDAO {
     }
 
 
-    public List<Boleto> vender(Long partidoId, Usuario usuario,
-                               int cantidad) {
-
+    public List<Boleto> vender(Long partidoId, Usuario usuario, int cantidad) {
         Usuario usuarioSesion = verificarPermiso();
-
         if (partidoId == null || usuario == null ||
                 usuario.getId() == null || cantidad <= 0) {
             throw new IllegalArgumentException(
                     "Los datos de la venta no son válidos"
             );
         }
-
         if (!usuarioSesion.getId().equals(usuario.getId())) {
             throw new SecurityException(
                     "El vendedor no coincide con el usuario autenticado."
             );
         }
-
         EntityManager em = JPAUtil.getEntityManager();
         EntityTransaction tx = em.getTransaction();
-
         try {
             tx.begin();
-
-            Partido partido = em.find(
-                    Partido.class,
-                    partidoId,
-                    LockModeType.PESSIMISTIC_WRITE
+            Usuario vendedor = em.find(
+                    Usuario.class,
+                    usuario.getId(),
+                    LockModeType.PESSIMISTIC_READ
             );
-
+            if (vendedor == null) {
+                throw new IllegalArgumentException(
+                        "El usuario no existe"
+                );
+            }
+            if (!vendedor.isActivo()) {
+                throw new SecurityException(
+                        "El usuario se encuentra desactivado."
+                );
+            }
+            if (!"ADMIN".equals(vendedor.getRol()) &&
+                    !"VENTA".equals(vendedor.getRol())) {
+                throw new SecurityException(
+                        "El usuario no tiene permiso para registrar ventas."
+                );
+            }
+            Partido partido = em.find(Partido.class, partidoId, LockModeType.PESSIMISTIC_WRITE
+            );
             if (partido == null) {
                 throw new IllegalArgumentException(
                         "El partido no existe"
@@ -79,67 +89,36 @@ public class BoletoDAO {
                 );
             }
 
-            Usuario vendedor = em.find(
-                    Usuario.class, usuario.getId()
-            );
-
-            if (vendedor == null) {
-                throw new IllegalArgumentException(
-                        "El usuario no existe"
-                );
-            }
-
-            if (!"ADMIN".equals(vendedor.getRol()) &&
-                    !"VENTA".equals(vendedor.getRol())) {
-                throw new SecurityException(
-                        "El usuario no tiene permiso para registrar ventas."
-                );
-            }
-
             Long vendidos = em.createQuery(
                             "SELECT COUNT(b) FROM Boleto b " +
                                     "WHERE b.partido.id = :partidoId",
                             Long.class
                     ).setParameter("partidoId", partidoId)
                     .getSingleResult();
-
             if (vendidos + cantidad > partido.getCapacidad()) {
                 throw new IllegalStateException(
                         "No hay suficientes boletos disponibles"
                 );
             }
-
             LocalDateTime fecha = LocalDateTime.now();
-
-            BigDecimal total = partido.getPrecio()
-                    .multiply(BigDecimal.valueOf(cantidad));
-
-            Venta venta = new Venta(
-                    partido, vendedor, fecha, cantidad, total
-            );
-
+            BigDecimal total = partido.getPrecio().multiply(BigDecimal.valueOf(cantidad));
+            Venta venta = new Venta(partido, vendedor, fecha, cantidad, total);
             em.persist(venta);
-
             List<Boleto> boletos = new ArrayList<>();
-
             for (int i = 0; i < cantidad; i++) {
-
                 Boleto boleto = new Boleto(partido, fecha);
                 boleto.setVenta(venta);
-
                 em.persist(boleto);
                 boletos.add(boleto);
             }
-
             tx.commit();
             return boletos;
-
         } catch (RuntimeException e) {
+
             if (tx.isActive()) {
                 tx.rollback();
             }
             throw e;
-
         } finally {
             em.close();
         }

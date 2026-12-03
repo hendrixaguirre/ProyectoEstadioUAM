@@ -4,7 +4,8 @@ CREATE TABLE IF NOT EXISTS public.usuarios (
     nombre varchar(80) NOT NULL,
     clave_hash varchar(128) NOT NULL,
     sal varchar(100) NOT NULL,
-    rol varchar(15) NOT NULL CHECK (rol IN ('ADMIN', 'VENTA', 'ACCESO'))
+    rol varchar(15) NOT NULL CHECK (rol IN ('ADMIN', 'VENTA', 'ACCESO')),
+    activo boolean NOT NULL DEFAULT TRUE
     );
 
 CREATE TABLE IF NOT EXISTS public.partidos (

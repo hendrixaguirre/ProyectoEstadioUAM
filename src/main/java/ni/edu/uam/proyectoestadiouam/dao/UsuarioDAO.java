@@ -18,9 +18,12 @@ public class UsuarioDAO {
 
     public Usuario autenticar(String usuario, String clave) {
         Usuario encontrado = buscarPorUsuario(usuario.trim());
-        if (encontrado != null && ClaveUtil.verificarClave(clave, encontrado.getClaveHash(), encontrado.getSal())) {
+
+        if (encontrado != null && encontrado.isActivo()
+                && ClaveUtil.verificarClave(clave, encontrado.getClaveHash(), encontrado.getSal())) {
             return encontrado;
         }
+
         return null;
     }
 

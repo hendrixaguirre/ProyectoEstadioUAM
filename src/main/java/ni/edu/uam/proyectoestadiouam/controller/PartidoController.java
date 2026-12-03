@@ -18,6 +18,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.util.Duration;
 import java.time.format.DateTimeFormatter;
+import javafx.stage.Modality;
 
 public class PartidoController {
     @FXML private TableView<Partido> tabla;
@@ -70,6 +71,50 @@ public class PartidoController {
     @FXML private void abrirEstadisticas(){if(!Sesion.puedeVerEstadisticas()){mensaje.setText("No tiene permiso para consultar estadísticas.");return;}abrirVista("/ni/edu/uam/proyectoestadiouam/estadisticas.fxml","Estadio UAM · Estadísticas");}
     @FXML private void cerrarSesion(){try{Sesion.cerrarSesion();Stage stage=(Stage)tabla.getScene().getWindow();stage.setScene(new Scene(FXMLLoader.load(getClass().getResource("/ni/edu/uam/proyectoestadiouam/login.fxml"))));stage.setTitle("Estadio UAM · Inicio de sesión");stage.sizeToScene();stage.centerOnScreen();}catch(Exception e){mensaje.setText("No se pudo volver al inicio de sesión.");}}
     @FXML private void abrirReportes(){if(!Sesion.puedeVerReportes()){mensaje.setText("No tiene permiso para consultar reportes.");return;}abrirVista("/ni/edu/uam/proyectoestadiouam/reportes.fxml","Estadio UAM · Reportes");}
+    @FXML
+    private void abrirUsuarios() {
+
+        if (!Sesion.puedeGestionarUsuarios()) {
+            mensaje.setText(
+                    "No tiene permiso para gestionar usuarios."
+            );
+            return;
+        }
+
+        try {
+
+            FXMLLoader cargador = new FXMLLoader(
+                    getClass().getResource(
+                            "/ni/edu/uam/proyectoestadiouam/usuarios.fxml"
+                    )
+            );
+
+            Parent root = cargador.load();
+
+            Stage ventana = new Stage();
+
+            ventana.initOwner(tabla.getScene().getWindow());
+            ventana.initModality(Modality.WINDOW_MODAL);
+
+            ventana.setTitle("Estadio UAM · Gestión de usuarios");
+            ventana.setScene(new Scene(root));
+
+            ventana.setMinWidth(1020);
+            ventana.setMinHeight(680);
+
+            ventana.sizeToScene();
+            ventana.centerOnScreen();
+            ventana.showAndWait();
+
+        } catch (Exception e) {
+
+            mensaje.setText(
+                    "No se pudo abrir la gestión de usuarios."
+            );
+
+            e.printStackTrace();
+        }
+    }
 
     @FXML private void abrirVentas(){
         if(!Sesion.puedeVender()){

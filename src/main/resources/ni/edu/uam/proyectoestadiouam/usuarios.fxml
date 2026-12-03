@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ni.edu.uam.proyectoestadiouam.controller.UsuarioController" stylesheets="@estadio.css" prefWidth="1120" prefHeight="680">
+
+    <top>
+        <HBox spacing="12" alignment="CENTER_LEFT" styleClass="encabezado">
+            <VBox spacing="3">
+                <Label text="Gestión de usuarios" styleClass="titulo"/>
+                <Label text="Estadio UAM · Administración de cuentas" styleClass="subtitulo"/>
+            </VBox>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Button text="Volver" onAction="#volver" styleClass="boton-secundario"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="14" styleClass="contenido">
+
+            <HBox spacing="12">
+                <VBox spacing="3" styleClass="metrica" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label text="Usuarios registrados" styleClass="metrica-titulo"/>
+                    <Label fx:id="lblTotal" text="0" styleClass="metrica-valor"/>
+                </VBox>
+
+                <VBox spacing="3" styleClass="metrica" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label text="Usuarios activos" styleClass="metrica-titulo"/>
+                    <Label fx:id="lblActivos" text="0" styleClass="metrica-valor"/>
+                </VBox>
+
+                <VBox spacing="3" styleClass="metrica" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label text="Usuarios inactivos" styleClass="metrica-titulo"/>
+                    <Label fx:id="lblInactivos" text="0" styleClass="metrica-valor" style="-fx-text-fill: #973b32;"/>
+                </VBox>
+            </HBox>
+
+            <HBox spacing="14" VBox.vgrow="ALWAYS">
+
+                <VBox spacing="10" styleClass="panel" HBox.hgrow="ALWAYS" minWidth="0">
+
+                    <Label text="Usuarios del sistema" styleClass="titulo-panel"/>
+
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <TextField fx:id="txtBuscar" promptText="Buscar por ID, nombre o usuario..." HBox.hgrow="ALWAYS"/>
+                        <Button text="Actualizar" onAction="#actualizar" styleClass="boton-secundario"/>
+                    </HBox>
+
+                    <TableView fx:id="tablaUsuarios" VBox.vgrow="ALWAYS" minHeight="150">
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+
+                        <columns>
+                            <TableColumn fx:id="colId" text="ID" prefWidth="60" minWidth="45"/>
+                            <TableColumn fx:id="colUsuario" text="Usuario" prefWidth="130"/>
+                            <TableColumn fx:id="colNombre" text="Nombre completo" prefWidth="220"/>
+                            <TableColumn fx:id="colRol" text="Rol" prefWidth="95"/>
+                            <TableColumn fx:id="colEstado" text="Estado" prefWidth="110"/>
+                        </columns>
+                    </TableView>
+
+                    <Label text="Seleccione un usuario para consultar sus datos." styleClass="mensaje" wrapText="true"/>
+                </VBox>
+
+                <VBox spacing="8" prefWidth="350" minWidth="320" styleClass="panel">
+
+                    <Label text="Datos del usuario" styleClass="titulo-panel"/>
+
+                    <Label fx:id="lblModo" text="Registrar nuevo usuario" styleClass="mensaje" wrapText="true"/>
+
+                    <Separator/>
+
+                    <HBox spacing="12" alignment="CENTER_LEFT">
+
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="ID" styleClass="etiqueta"/>
+                            <TextField fx:id="txtId" promptText="Automático" editable="false" maxWidth="Infinity"/>
+                        </VBox>
+
+                        <VBox spacing="8" prefWidth="120">
+                            <Label text="Estado" styleClass="etiqueta"/>
+                            <Label fx:id="lblEstado" text="ACTIVO" style="-fx-text-fill: #24684d; -fx-font-weight: bold;"/>
+                        </VBox>
+
+                    </HBox>
+
+                    <VBox spacing="4">
+                        <Label text="Nombre completo" styleClass="etiqueta"/>
+                        <TextField fx:id="txtNombre" promptText="Ingrese el nombre completo"/>
+                    </VBox>
+
+                    <VBox spacing="4">
+                        <Label text="Nombre de usuario" styleClass="etiqueta"/>
+                        <TextField fx:id="txtUsuario" promptText="Ingrese el nombre de usuario"/>
+                    </VBox>
+
+                    <VBox spacing="4">
+                        <Label text="Rol" styleClass="etiqueta"/>
+                        <ComboBox fx:id="cmbRol" promptText="Seleccione un rol" maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox spacing="4">
+                        <Label text="Contraseña" styleClass="etiqueta"/>
+                        <PasswordField fx:id="txtClave" promptText="Mínimo 10 caracteres"/>
+                    </VBox>
+
+                    <Separator/>
+
+                    <Label fx:id="lblDetalle" text="Complete los campos para registrar un usuario." styleClass="mensaje" wrapText="true"/>
+
+                </VBox>
+            </HBox>
+
+            <VBox spacing="8" styleClass="panel">
+
+                <HBox spacing="10" alignment="CENTER_LEFT">
+
+                    <Button text="Nuevo usuario" onAction="#nuevo" styleClass="boton-secundario"/>
+
+                    <Button fx:id="btnCrear" text="Crear usuario" onAction="#crear" styleClass="boton-principal" disable="true"/>
+
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <Button fx:id="btnCambiarEstado" text="Desactivar usuario" onAction="#cambiarEstado" styleClass="boton-secundario" disable="true"/>
+
+                    <Button fx:id="btnEliminar" text="Eliminar usuario" onAction="#eliminar" disable="true" style="-fx-background-color: #973b32; -fx-text-fill: white; -fx-background-radius: 5;"/>
+
+                </HBox>
+
+                <Label fx:id="lblMensaje" text="" wrapText="true" styleClass="mensaje" minHeight="20"/>
+
+            </VBox>
+
+        </VBox>
+    </center>
+
+</BorderPane>

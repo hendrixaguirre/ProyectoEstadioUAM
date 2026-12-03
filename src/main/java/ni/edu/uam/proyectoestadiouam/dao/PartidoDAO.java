@@ -72,19 +72,24 @@ public class PartidoDAO {
         }
     }
 
-    private Long verificarAdministrador(EntityManager em){
+    private Long verificarAdministrador(EntityManager em) {
         verificarGestion();
-
-        Long usuarioId=Sesion.getUsuarioActual().getId();
-
-        if(usuarioId==null){
+        Long usuarioId = Sesion.getUsuarioActual().getId();
+        if (usuarioId == null) {
             throw new SecurityException("Usuario no identificado.");
         }
+        Usuario usuario = em.find(
+                Usuario.class,
+                usuarioId,
+                LockModeType.PESSIMISTIC_READ
+        );
 
-        Usuario usuario=em.find(Usuario.class,usuarioId);
+        if (usuario == null || !usuario.isActivo()
+                || !"ADMIN".equals(usuario.getRol())) {
 
-        if(usuario==null || !"ADMIN".equals(usuario.getRol())){
-            throw new SecurityException("El usuario no tiene permisos de administrador.");
+            throw new SecurityException(
+                    "El usuario no tiene permisos de administrador."
+            );
         }
 
         return usuarioId;

@@ -25,6 +25,9 @@ public class Usuario {
     @Column(name = "rol", nullable = false, length = 15)
     private String rol;
 
+    @Column(name = "activo", nullable = false)
+    private boolean activo = true;
+
     public Usuario() {
     }
 
@@ -82,6 +85,14 @@ public class Usuario {
 
     public void setRol(String rol) {
         this.rol = rol;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
     }
 
 }

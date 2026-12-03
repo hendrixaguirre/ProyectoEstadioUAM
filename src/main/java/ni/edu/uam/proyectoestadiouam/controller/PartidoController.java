@@ -10,6 +10,7 @@ import ni.edu.uam.proyectoestadiouam.dao.PartidoDAO;
 import ni.edu.uam.proyectoestadiouam.model.Partido;
 import ni.edu.uam.proyectoestadiouam.seguridad.Sesion;
 import ni.edu.uam.proyectoestadiouam.clima.ClimaManagua;
+import ni.edu.uam.proyectoestadiouam.clima.PronosticoClima;
 import javafx.concurrent.Task;
 import javafx.scene.control.Alert;
 import java.math.BigDecimal;
@@ -98,6 +99,20 @@ public class PartidoController {
         hora.setEditable(false);
         hora.setVisibleRowCount(12);
         hora.setValue(null);
+        hora.setButtonCell(new ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+
+                if (empty || item == null) {
+                    setText("Seleccione la hora");
+                    setStyle("-fx-text-fill: #999999;");
+                } else {
+                    setText(item);
+                    setStyle("-fx-text-fill: #283d34;");
+                }
+            }
+        });
     }
 
     @FXML private void guardar(){
@@ -115,6 +130,12 @@ public class PartidoController {
             if(seleccionado!=null && !seleccionado.estaProgramado()){
                 throw new IllegalStateException(
                         "No se puede modificar un partido cerrado."
+                );
+            }
+
+            if(fechaPicker.getValue()==null){
+                throw new IllegalArgumentException(
+                        "Seleccione la fecha del partido."
                 );
             }
 
@@ -138,33 +159,137 @@ public class PartidoController {
                 }
             }
 
-            var fechaHora=LocalDateTime.of(
+            LocalDateTime fechaHora=LocalDateTime.of(
                     fechaPicker.getValue(),
                     horaSeleccionada
             );
 
+            String equipoLocal=local.getText().strip();
+            String equipoVisitante=visitante.getText().strip();
+
+            if(equipoLocal.isEmpty() || equipoVisitante.isEmpty()){
+                throw new IllegalArgumentException(
+                        "Ingrese ambos equipos."
+                );
+            }
+
+            if(capacidad.getText().isBlank()){
+                throw new IllegalArgumentException(
+                        "Ingrese el aforo general."
+                );
+            }
+
+            if(precioField.getText().isBlank()){
+                throw new IllegalArgumentException(
+                        "Ingrese el precio del boleto."
+                );
+            }
+
+            int aforoPartido;
+            BigDecimal precioPartido;
+
+            try{
+
+                aforoPartido=Integer.parseInt(
+                        capacidad.getText().strip()
+                );
+
+            }catch(NumberFormatException e){
+
+                throw new IllegalArgumentException(
+                        "El aforo debe ser un número entero válido."
+                );
+            }
+
+            try{
+
+                precioPartido=new BigDecimal(
+                        precioField.getText().strip()
+                );
+
+            }catch(NumberFormatException e){
+
+                throw new IllegalArgumentException(
+                        "Ingrese un precio válido."
+                );
+            }
+
+            // Validar los datos utilizando las reglas
+            // existentes de la entidad Partido.
+            // Este objeto todavía no se guarda en PostgreSQL.
+
+            Partido datosValidados=new Partido(
+                    equipoLocal,
+                    equipoVisitante,
+                    fechaHora,
+                    aforoPartido,
+                    precioPartido
+            );
+
+            // Consultar y mostrar el pronóstico antes de guardar.
+
+            boolean confirmado=PronosticoClima.mostrar(
+                    tabla.getScene().getWindow(),
+                    clima,
+                    datosValidados.getEncuentro(),
+                    fechaHora,
+                    seleccionado!=null
+            );
+
+            // Si el administrador cancela, no se modifica
+            // ningún registro de la base de datos.
+
+            if(!confirmado){
+
+                mensaje.setText(
+                        seleccionado==null
+                                ?"Registro cancelado. No se guardó el partido."
+                                :"Edición cancelada. No se guardaron los cambios."
+                );
+
+                return;
+            }
+
+            // Comprobar nuevamente los permisos.
+
+            if(!Sesion.puedeGestionarPartidos()){
+
+                throw new SecurityException(
+                        "No tiene permiso para guardar el partido."
+                );
+            }
+
+            // Registrar o actualizar únicamente después
+            // de la confirmación del administrador.
+
             var p=seleccionado==null
                     ?dao.guardar(
-                    local.getText(),
-                    visitante.getText(),
+                    equipoLocal,
+                    equipoVisitante,
                     fechaHora,
-                    Integer.parseInt(capacidad.getText()),
-                    new BigDecimal(precioField.getText())
+                    aforoPartido,
+                    precioPartido
             )
                     :dao.actualizar(
                     seleccionado.getId(),
-                    local.getText(),
-                    visitante.getText(),
+                    equipoLocal,
+                    equipoVisitante,
                     fechaHora,
-                    Integer.parseInt(capacidad.getText()),
-                    new BigDecimal(precioField.getText())
+                    aforoPartido,
+                    precioPartido
             );
 
             mostrarResultado(p);
+
             mensaje.setText("Partido guardado.");
 
         }catch(Exception e){
-            mensaje.setText(e.getMessage());
+
+            mensaje.setText(
+                    e.getMessage()==null
+                            ?"No se pudo guardar el partido."
+                            :e.getMessage()
+            );
         }
     }
 
@@ -187,51 +312,80 @@ public class PartidoController {
     }
 
     @FXML private void actualizar(){
+
         if(!Sesion.puedeGestionarPartidos()){
             mensaje.setText("No tiene permiso para actualizar el calendario.");
             return;
         }
+
         Partido p=tabla.getSelectionModel().getSelectedItem();
+
         recargarLista(p==null?null:p.getId());
+
         mensaje.setText("Calendario actualizado.");
     }
 
     @FXML private void abrirEstadisticas(){
+
         if(!Sesion.puedeVerEstadisticas()){
             mensaje.setText("No tiene permiso para consultar estadísticas.");
             return;
         }
-        abrirVista("/ni/edu/uam/proyectoestadiouam/estadisticas.fxml","Estadio UAM · Estadísticas");
+
+        abrirVista(
+                "/ni/edu/uam/proyectoestadiouam/estadisticas.fxml",
+                "Estadio UAM · Estadísticas"
+        );
     }
 
     @FXML private void cerrarSesion(){
+
         try{
+
             Sesion.cerrarSesion();
+
             Stage stage=(Stage)tabla.getScene().getWindow();
-            stage.setScene(new Scene(FXMLLoader.load(getClass().getResource("/ni/edu/uam/proyectoestadiouam/login.fxml"))));
+
+            stage.setScene(new Scene(FXMLLoader.load(
+                    getClass().getResource(
+                            "/ni/edu/uam/proyectoestadiouam/login.fxml"
+                    )
+            )));
+
             stage.setTitle("Estadio UAM · Inicio de sesión");
             stage.sizeToScene();
             stage.centerOnScreen();
+
         }catch(Exception e){
-            mensaje.setText("No se pudo volver al inicio de sesión.");
+
+            mensaje.setText(
+                    "No se pudo volver al inicio de sesión."
+            );
         }
     }
 
     @FXML private void abrirReportes(){
+
         if(!Sesion.puedeVerReportes()){
             mensaje.setText("No tiene permiso para consultar reportes.");
             return;
         }
-        abrirVista("/ni/edu/uam/proyectoestadiouam/reportes.fxml","Estadio UAM · Reportes");
+
+        abrirVista(
+                "/ni/edu/uam/proyectoestadiouam/reportes.fxml",
+                "Estadio UAM · Reportes"
+        );
     }
 
     @FXML
     private void abrirUsuarios() {
 
         if (!Sesion.puedeGestionarUsuarios()) {
+
             mensaje.setText(
                     "No tiene permiso para gestionar usuarios."
             );
+
             return;
         }
 
@@ -271,27 +425,42 @@ public class PartidoController {
     }
 
     @FXML private void abrirVentas(){
+
         if(!Sesion.puedeVender()){
             mensaje.setText("No tiene permiso para realizar ventas.");
             return;
         }
-        abrirVista("/ni/edu/uam/proyectoestadiouam/boletos.fxml","Estadio UAM · Ventas");
+
+        abrirVista(
+                "/ni/edu/uam/proyectoestadiouam/boletos.fxml",
+                "Estadio UAM · Ventas"
+        );
     }
 
     @FXML private void abrirHistorial(){
+
         if(!Sesion.puedeConsultarHistorial()){
             mensaje.setText("No tiene permiso para consultar el historial.");
             return;
         }
-        abrirVista("/ni/edu/uam/proyectoestadiouam/historial.fxml","Estadio UAM · Historial de ventas");
+
+        abrirVista(
+                "/ni/edu/uam/proyectoestadiouam/historial.fxml",
+                "Estadio UAM · Historial de ventas"
+        );
     }
 
     @FXML private void abrirAcceso(){
+
         if(!Sesion.puedeValidarAcceso()){
             mensaje.setText("No tiene permiso para validar accesos.");
             return;
         }
-        abrirVista("/ni/edu/uam/proyectoestadiouam/acceso.fxml","Estadio UAM · Control de acceso");
+
+        abrirVista(
+                "/ni/edu/uam/proyectoestadiouam/acceso.fxml",
+                "Estadio UAM · Control de acceso"
+        );
     }
 
     @FXML private void consultarClima(){
@@ -302,14 +471,18 @@ public class PartidoController {
         }
 
         Task<ClimaManagua.Condiciones> tarea=new Task<>(){
+
             @Override
             protected ClimaManagua.Condiciones call() throws Exception{
+
                 return clima.consultar();
             }
         };
 
         tarea.setOnSucceeded(evento->{
+
             var c=tarea.getValue();
+
             Alert alerta=new Alert(
                     Alert.AlertType.INFORMATION,
                     String.format(
@@ -319,6 +492,7 @@ public class PartidoController {
                             c.getPrecipitacion()
                     )
             );
+
             alerta.setTitle("Clima actual");
             alerta.setHeaderText("Condiciones actuales en Managua");
             alerta.initOwner(tabla.getScene().getWindow());
@@ -326,10 +500,12 @@ public class PartidoController {
         });
 
         tarea.setOnFailed(evento->{
+
             Alert alerta=new Alert(
                     Alert.AlertType.WARNING,
                     "Comprueba la conexión a internet e inténtalo de nuevo."
             );
+
             alerta.setTitle("Clima actual");
             alerta.setHeaderText("No se pudo consultar Open-Meteo");
             alerta.initOwner(tabla.getScene().getWindow());
@@ -337,6 +513,7 @@ public class PartidoController {
         });
 
         Thread hilo=new Thread(tarea,"consulta-clima");
+
         hilo.setDaemon(true);
         hilo.start();
     }
@@ -356,6 +533,7 @@ public class PartidoController {
         }
 
         TextInputDialog dialogo=new TextInputDialog();
+
         dialogo.setTitle("Cancelar partido");
         dialogo.setHeaderText(p.getEncuentro());
         dialogo.setContentText("Motivo de cancelación:");
@@ -385,14 +563,20 @@ public class PartidoController {
                         "\nLos registros históricos se conservarán." +
                         "\nNo se realizarán reembolsos automáticamente." +
                         "\n\nEsta acción es irreversible.")){
+
             return;
         }
 
         try{
+
             Partido cancelado=dao.cancelar(p.getId(), motivo);
+
             mostrarResultado(cancelado);
+
             mensaje.setText("Partido cancelado correctamente.");
+
         }catch(Exception e){
+
             mensaje.setText(e.getMessage());
         }
     }
@@ -412,8 +596,13 @@ public class PartidoController {
         }
 
         if(!p.puedeFinalizar()){
-            mensaje.setText("No se puede finalizar antes del día del partido.");
+
+            mensaje.setText(
+                    "No se puede finalizar antes del día del partido."
+            );
+
             actualizarAcciones();
+
             return;
         }
 
@@ -423,24 +612,39 @@ public class PartidoController {
                 "Se bloquearán las ventas, los ingresos y las modificaciones." +
                         "\nSe conservarán los boletos vendidos, la recaudación y la asistencia." +
                         "\n\nEsta acción es irreversible.")){
+
             return;
         }
 
         try{
+
             Partido finalizado=dao.finalizar(p.getId());
+
             mostrarResultado(finalizado);
+
             mensaje.setText("Partido finalizado correctamente.");
+
         }catch(Exception e){
+
             mensaje.setText(e.getMessage());
         }
     }
 
-    private boolean confirmar(String titulo,String encabezado,String contenido){
+    private boolean confirmar(
+            String titulo,
+            String encabezado,
+            String contenido){
 
-        ButtonType aceptar=new ButtonType("Confirmar",ButtonBar.ButtonData.OK_DONE);
-        ButtonType regresar=new ButtonType("Regresar",ButtonBar.ButtonData.CANCEL_CLOSE);
+        ButtonType aceptar=new ButtonType(
+                "Confirmar",ButtonBar.ButtonData.OK_DONE
+        );
+
+        ButtonType regresar=new ButtonType(
+                "Regresar",ButtonBar.ButtonData.CANCEL_CLOSE
+        );
 
         Alert alerta=new Alert(Alert.AlertType.CONFIRMATION);
+
         alerta.setTitle(titulo);
         alerta.setHeaderText(encabezado);
         alerta.setContentText(contenido);
@@ -477,6 +681,7 @@ public class PartidoController {
                     .ifPresent(p->tabla.getSelectionModel().select(p));
 
             if(tabla.getSelectionModel().getSelectedItem()==null){
+
                 nuevo();
             }
         }
@@ -516,7 +721,9 @@ public class PartidoController {
 
         if(p==null){
 
-            estadoInfo.setText("Seleccione un partido para consultar su estado.");
+            estadoInfo.setText(
+                    "Seleccione un partido para consultar su estado."
+            );
 
         }else if(cerrado){
 
@@ -524,11 +731,13 @@ public class PartidoController {
                     + ". Solo disponible para consulta.";
 
             if(p.getFechaCierre()!=null){
+
                 detalle+="\nCierre: "+p.getFechaCierre()
                         .format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
             }
 
             if(p.getMotivoCancelacion()!=null){
+
                 detalle+="\nMotivo: "+p.getMotivoCancelacion();
             }
 
@@ -536,9 +745,11 @@ public class PartidoController {
 
         }else if(!p.puedeFinalizar()){
 
-            estadoInfo.setText("Finalización disponible desde el "
-                    +p.getFechaHora().toLocalDate()
-                    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))+".");
+            estadoInfo.setText(
+                    "Finalización disponible desde el "
+                            +p.getFechaHora().toLocalDate()
+                            .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))+"."
+            );
 
         }else{
 
@@ -548,17 +759,21 @@ public class PartidoController {
 
     private void iniciarRelojEstados(){
 
-        relojEstados=new Timeline(new KeyFrame(Duration.seconds(15),evento->{
+        relojEstados=new Timeline(
+                new KeyFrame(Duration.seconds(15),evento->{
 
-            if(tabla.getScene()==null || tabla.getScene().getWindow()==null
-                    || !tabla.getScene().getWindow().isShowing()){
+                    if(tabla.getScene()==null
+                            || tabla.getScene().getWindow()==null
+                            || !tabla.getScene().getWindow().isShowing()){
 
-                relojEstados.stop();
-                return;
-            }
+                        relojEstados.stop();
 
-            actualizarAcciones();
-        }));
+                        return;
+                    }
+
+                    actualizarAcciones();
+                })
+        );
 
         relojEstados.setCycleCount(Timeline.INDEFINITE);
         relojEstados.play();
@@ -570,12 +785,17 @@ public class PartidoController {
 
             Stage stage=(Stage)tabla.getScene().getWindow();
 
-            FXMLLoader cargador=new FXMLLoader(getClass().getResource(recurso));
+            FXMLLoader cargador=new FXMLLoader(
+                    getClass().getResource(recurso)
+            );
 
             Parent root=cargador.load();
 
             if(cargador.getController() instanceof BoletoController controlador){
-                controlador.setUsuarioActual(Sesion.getUsuarioActual());
+
+                controlador.setUsuarioActual(
+                        Sesion.getUsuarioActual()
+                );
             }
 
             stage.setScene(new Scene(root));
